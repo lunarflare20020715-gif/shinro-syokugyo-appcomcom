@@ -1,0 +1,3273 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>将来・進路タイプ診断｜中高生のための職業＆内面発見アプリ</title>
+  <style>
+    /* =========================================
+       カラー・デザイントークン
+    ========================================= */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --border-color: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 320px);
+      color: var(--text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+
+    /* =========================================
+       スタート画面
+    ========================================= */
+    .hero-card {
+      text-align: center;
+      padding: 34px 24px;
+      background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+      border: 1px solid #dbeafe;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      letter-spacing: 0.04em;
+    }
+
+    .hero-title {
+      font-size: clamp(1.55rem, 4.2vw, 2.2rem);
+      font-weight: 900;
+      line-height: 1.3;
+      color: #0f172a;
+      margin-bottom: 12px;
+    }
+
+    .hero-lead {
+      font-size: 0.96rem;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 24px;
+    }
+
+    .mode-selector {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 5px;
+      border-radius: 999px;
+      margin-bottom: 22px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      padding: 10px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 20px 0 26px;
+      text-align: left;
+    }
+
+    .feature-box {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .feature-box-num {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .feature-box-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .feature-box-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .btn-primary {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--primary);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.02rem;
+      font-weight: 800;
+      padding: 15px 34px;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #ffffff;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 12px 22px;
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    /* =========================================
+       ステップ0：個人的な興味ジャンル選択
+    ========================================= */
+    .step-badge {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .interest-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 18px 0 22px;
+    }
+
+    .interest-card {
+      appearance: none;
+      text-align: left;
+      background: #ffffff;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .interest-card:hover {
+      border-color: #93c5fd;
+      background: #f8fafc;
+    }
+
+    .interest-card.selected {
+      border-color: var(--primary);
+      background: #eff6ff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.14);
+    }
+
+    .interest-icon {
+      font-size: 1.45rem;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .interest-name {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 3px;
+    }
+
+    .interest-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .interest-check {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: #dbeafe;
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .interest-card.selected .interest-check {
+      display: inline-block;
+    }
+
+    .step-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* =========================================
+       質問画面（全30問）
+    ========================================= */
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .part-pill {
+      display: inline-block;
+      background: #e0e7ff;
+      color: #3730a3;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .progress-text {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #2563eb);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .question-text {
+      font-size: clamp(1.08rem, 3vw, 1.28rem);
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .options-list {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .option-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      background: #ffffff;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover {
+      border-color: var(--primary);
+      background: #f8fafc;
+      transform: translateX(2px);
+    }
+
+    .option-btn.chosen {
+      border-color: var(--primary);
+      background: #eff6ff;
+      color: #1e3a8a;
+    }
+
+    .option-letter {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .option-btn.chosen .option-letter {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .quiz-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================
+       結果画面：ナビ・ヘッダー
+    ========================================= */
+    .result-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .result-nav-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-mini-nav {
+      appearance: none;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-mini-nav:hover {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border-color: #cbd5e1;
+    }
+
+    .mode-toggle {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 999px;
+      gap: 3px;
+    }
+
+    .mode-toggle-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .mode-toggle-btn.active {
+      background: #ffffff;
+      color: var(--accent);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+    }
+
+    /* 結果ヒーロー */
+    .result-hero {
+      border-top: 6px solid var(--accent);
+      background: linear-gradient(180deg, var(--accent-soft) 0%, #ffffff 130px);
+    }
+
+    .result-type-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .type-pill-main {
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .type-pill-sub {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .combo-title {
+      font-size: clamp(1.35rem, 3.8vw, 1.85rem);
+      font-weight: 900;
+      color: var(--text-main);
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+
+    .combo-catch {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .result-summary-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .radar-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 10px;
+    }
+
+    .radar-wrap svg {
+      width: 100%;
+      max-width: 260px;
+      height: auto;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    /* =========================================
+       内面・価値観バランス（4軸）＆ 取説
+    ========================================= */
+    .axes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .axis-item {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .axis-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      gap: 6px;
+    }
+
+    .axis-bar-track {
+      height: 10px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .axis-bar-left {
+      background: var(--accent);
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .axis-bar-right {
+      background: #64748b;
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .manual-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .manual-box {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: #ffffff;
+    }
+
+    .manual-box-head {
+      font-size: 0.84rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .manual-box-body {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    /* =========================================
+       個人的な好き × 仕事の武器
+    ========================================= */
+    .interest-match-card {
+      background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%);
+      border: 1px solid #fde68a;
+    }
+
+    .interest-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .interest-chip {
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .hobby-note {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: #ffffff;
+      border-left: 4px solid #f59e0b;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================
+       職業カード一覧 ＆ 57職業図鑑
+    ========================================= */
+    .job-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .job-card-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 15px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .job-card-btn:hover {
+      border-color: var(--accent);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .job-card-btn.super-match {
+      border: 2px solid var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .job-card-btn.starred {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .job-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .job-card-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .job-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .badge-super { background: var(--accent); color: #ffffff; }
+    .badge-rare { background: #f3e8ff; color: #6b21a8; }
+    .badge-craft { background: #ffedd5; color: #9a3412; }
+    .badge-classic { background: #e2e8f0; color: #334155; }
+    .badge-star { background: #fef08a; color: #854d0e; }
+
+    .job-card-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .job-card-reason {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .starred-panel {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .filter-btn {
+      appearance: none;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--text-main);
+      color: #ffffff;
+      border-color: var(--text-main);
+    }
+
+    details.accordion {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+
+    details.accordion summary {
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    details.accordion summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.accordion summary::after {
+      content: "開く ▼";
+      font-size: 0.78rem;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    details.accordion[open] summary::after {
+      content: "閉じる ▲";
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .guide-item {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.84rem;
+    }
+
+    .guide-item h4 {
+      font-size: 0.9rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    /* =========================================
+       アクションバー ＆ 印刷案内
+    ========================================= */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .btn-print {
+      appearance: none;
+      background: #0f172a;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 800;
+      padding: 13px 22px;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-print:hover {
+      background: #1e293b;
+    }
+
+    .btn-save-sheet {
+      appearance: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 800;
+      padding: 13px 22px;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-save-sheet:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-retry {
+      appearance: none;
+      background: #ffffff;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 12px 20px;
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-retry:hover {
+      background: var(--bg-subtle);
+    }
+
+    .print-notice-box {
+      display: none;
+      margin-top: 14px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 0.85rem;
+      color: #1e3a8a;
+      line-height: 1.6;
+    }
+
+    .print-notice-box.show {
+      display: block;
+    }
+
+    /* =========================================
+       職業詳細モーダル
+    ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      max-width: 640px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3);
+      position: relative;
+    }
+
+    .modal-close {
+      position: sticky;
+      top: 0;
+      float: right;
+      appearance: none;
+      background: var(--bg-subtle);
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    .modal-title {
+      font-size: 1.35rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+      padding-right: 40px;
+    }
+
+    .modal-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .modal-tag {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .modal-section {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-section:last-of-type {
+      border-bottom: none;
+    }
+
+    .modal-label {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 5px;
+    }
+
+    .modal-text {
+      font-size: 0.9rem;
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    .route-row {
+      margin-bottom: 8px;
+    }
+
+    .route-name {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .route-steps {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .route-step {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .route-arrow {
+      color: #94a3b8;
+      font-weight: 800;
+      font-size: 0.8rem;
+    }
+
+    .qual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .qual-box {
+      background: var(--bg-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.83rem;
+    }
+
+    .qual-box strong {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .btn-star-toggle {
+      width: 100%;
+      appearance: none;
+      margin-top: 10px;
+      padding: 13px;
+      border-radius: 999px;
+      border: 2px solid #f59e0b;
+      background: #fffbeb;
+      color: #92400e;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-star-toggle.active {
+      background: #f59e0b;
+      color: #ffffff;
+    }
+
+    /* =========================================
+       A4印刷用レイアウト（通常時は非表示）
+    ========================================= */
+    .print-only {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 9.5pt;
+        line-height: 1.4;
+      }
+
+      .app-container {
+        max-width: 100%;
+        padding: 0;
+        margin: 0;
+      }
+
+      .no-print,
+      .modal-backdrop {
+        display: none !important;
+      }
+
+      .print-only {
+        display: block !important;
+      }
+
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 8px !important;
+        padding: 10px 12px !important;
+        margin-bottom: 8px !important;
+        break-inside: avoid;
+      }
+
+      .print-header {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 6px;
+        margin-bottom: 10px;
+      }
+
+      .print-header-title {
+        font-size: 13pt;
+        font-weight: 900;
+      }
+
+      .print-header-meta {
+        font-size: 9pt;
+      }
+
+      .result-summary-grid {
+        grid-template-columns: 1.25fr 0.75fr !important;
+        gap: 10px !important;
+      }
+
+      .radar-wrap {
+        padding: 4px !important;
+      }
+
+      .radar-wrap svg {
+        max-width: 165px !important;
+      }
+
+      .axes-grid {
+        gap: 6px !important;
+        margin-bottom: 8px !important;
+      }
+
+      .axis-item {
+        padding: 6px 8px !important;
+      }
+
+      .manual-grid {
+        gap: 6px !important;
+      }
+
+      .manual-box {
+        padding: 7px 9px !important;
+      }
+
+      .print-memo-box {
+        border: 1px solid #94a3b8;
+        border-radius: 8px;
+        padding: 8px 10px;
+        margin-top: 8px;
+      }
+
+      .print-memo-lines {
+        height: 46px;
+        border-bottom: 1px dashed #cbd5e1;
+        margin-top: 6px;
+      }
+    }
+
+    /* =========================================
+       モバイル対応
+    ========================================= */
+    @media (max-width: 640px) {
+      .feature-grid,
+      .interest-grid,
+      .result-summary-grid,
+      .axes-grid,
+      .manual-grid,
+      .job-grid,
+      .guide-grid,
+      .qual-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        padding: 18px 16px;
+      }
+
+      .btn-primary,
+      .btn-print,
+      .btn-save-sheet,
+      .btn-retry {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- =========================================
+         1. スタート画面
+    ========================================= -->
+    <section id="screen-start" class="screen active">
+      <div class="card hero-card">
+        <div class="hero-badge">中高生のための将来・進路タイプ診断</div>
+        <h1 class="hero-title">自分の「強み・内面」と<br>知らなかった職業に出会おう</h1>
+        <p class="hero-lead">
+          全30問の質問と興味ジャンルから、あなたの<strong>6タイプバランス・内面のクセ・やる気スイッチ</strong>を分析。<br>
+          定番から知られざる専門職まで<strong>全57職業の進路ルート＆狙える検定</strong>が見つかります。
+        </p>
+
+        <div>
+          <div class="mode-selector" role="tablist" aria-label="学年モード選択">
+            <button type="button" class="mode-btn active" id="start-mode-jhs" onclick="selectStartMode('jhs')">中学生モード</button>
+            <button type="button" class="mode-btn" id="start-mode-hs" onclick="selectStartMode('hs')">高校生モード</button>
+          </div>
+        </div>
+
+        <div class="feature-grid">
+          <div class="feature-box">
+            <div class="feature-box-num">STEP 1</div>
+            <div class="feature-box-title">好き×仕事の武器</div>
+            <div class="feature-box-desc">「個人的に好きなこと」と「仕事に向く強み」を分けて診断します。</div>
+          </div>
+          <div class="feature-box">
+            <div class="feature-box-num">STEP 2</div>
+            <div class="feature-box-title">全30問で内面分析</div>
+            <div class="feature-box-desc">6タイプに加えて、4つの心理軸と「あなたの取説」を可視化します。</div>
+          </div>
+          <div class="feature-box">
+            <div class="feature-box-num">STEP 3</div>
+            <div class="feature-box-title">全57職業＆進路図鑑</div>
+            <div class="feature-box-desc">高校→大学・専門のルートと、今から狙える検定まで分かります。</div>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" onclick="goToInterestStep()">診断をはじめる →</button>
+      </div>
+    </section>
+
+    <!-- =========================================
+         2. ステップ0：個人的な興味ジャンル選択
+    ========================================= -->
+    <section id="screen-interest" class="screen">
+      <div class="card">
+        <span class="step-badge">STEP 0（ウォームアップ）</span>
+        <h2 class="section-title">個人的にワクワクするジャンルは？（最大2つまで）</h2>
+        <p class="section-sub">
+          「仕事にできるかどうか」は気にしなくてOK！普段つい見てしまうことや、好きなテーマを選んでください（選ばずスキップもできます）。
+        </p>
+
+        <div class="interest-grid" id="interest-grid"></div>
+
+        <div class="step-actions">
+          <button type="button" class="btn-secondary" onclick="showScreen('screen-start')">← トップに戻る</button>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn-secondary" onclick="startQuiz(true)">スキップして進む</button>
+            <button type="button" class="btn-primary" onclick="startQuiz(false)">30問の診断へ進む →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         3. 診断画面（全30問）
+    ========================================= -->
+    <section id="screen-quiz" class="screen">
+      <div class="card">
+        <div class="quiz-header">
+          <span class="part-pill" id="quiz-part-label">Part 1：学校生活・勉強スタイル</span>
+          <span class="progress-text" id="quiz-progress-text">1 / 30</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="quiz-progress-fill" style="width: 3%;"></div>
+        </div>
+
+        <h2 class="question-text" id="quiz-question-text"></h2>
+        <div class="options-list" id="quiz-options-list"></div>
+
+        <div class="quiz-footer">
+          <button type="button" class="btn-secondary" id="btn-prev-q" onclick="prevQuestion()">← 前の質問に戻る</button>
+          <button type="button" class="btn-mini-nav" onclick="resetQuiz()">トップへ戻る</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         4. 結果画面
+    ========================================= -->
+    <section id="screen-result" class="screen">
+      <!-- A4印刷専用ヘッダー -->
+      <div class="print-only print-header">
+        <div>
+          <div class="print-header-title">将来・進路タイプ診断シート（面談用）</div>
+          <div class="print-header-meta" id="print-date-text"></div>
+        </div>
+        <div class="print-header-meta">
+          学年：中・高　　年　／　氏名：＿＿＿＿＿＿＿＿＿＿＿＿
+        </div>
+      </div>
+
+      <!-- 画面表示用：上部ナビ＆モード切替 -->
+      <div class="result-topbar no-print">
+        <div class="result-nav-group">
+          <button type="button" class="btn-mini-nav" onclick="backToLastQuestion()">← Q30に戻る</button>
+          <button type="button" class="btn-mini-nav" onclick="resetQuiz()">トップへ戻る</button>
+        </div>
+        <div class="mode-toggle" role="tablist" aria-label="表示モード切替">
+          <button type="button" class="mode-toggle-btn" id="tab-jhs" onclick="switchResultMode('jhs')">中学生モード</button>
+          <button type="button" class="mode-toggle-btn" id="tab-hs" onclick="switchResultMode('hs')">高校生モード</button>
+        </div>
+      </div>
+
+      <!-- メイン結果カード -->
+      <div class="card result-hero">
+        <div class="result-type-row">
+          <span class="type-pill-main" id="res-main-badge"></span>
+          <span class="type-pill-sub" id="res-sub-badge"></span>
+        </div>
+        <h2 class="combo-title" id="res-combo-title"></h2>
+        <div class="combo-catch" id="res-combo-catch"></div>
+
+        <div class="result-summary-grid">
+          <div>
+            <p id="res-main-desc" style="font-size:0.92rem; margin-bottom:10px;"></p>
+            <div style="background:#ffffff; border:1px solid var(--border-color); border-radius:12px; padding:12px 14px; font-size:0.86rem;">
+              <strong style="color:var(--accent); display:block; margin-bottom:3px;" id="res-advice-title">今からの進路アドバイス</strong>
+              <span id="res-advice-body"></span>
+            </div>
+          </div>
+          <div class="radar-wrap" id="res-radar-wrap"></div>
+        </div>
+      </div>
+
+      <!-- 内面・価値観バランス＆取り扱い説明書 -->
+      <div class="card">
+        <h3 class="section-title">内面・価値観バランス ＆ あなたの取り扱い説明書</h3>
+        <div class="axes-grid" id="res-axes-grid"></div>
+        <div class="manual-grid" id="res-manual-grid"></div>
+      </div>
+
+      <!-- 個人的な好き × 仕事の武器 -->
+      <div class="card interest-match-card" id="res-interest-card" style="display:none;">
+        <h3 class="section-title">あなたの「個人的な好き」×「仕事の武器」</h3>
+        <div class="interest-chips" id="res-interest-chips"></div>
+        <p id="res-interest-advice" style="font-size:0.9rem; line-height:1.65;"></p>
+        <div class="hobby-note">
+          <strong>進路のヒント：</strong>「好き」を仕事の裏方・専門職として活かす道もあれば、「得意な仕事の武器」でしっかり自立して、大好きなことは休日の趣味として全力で楽しむ道も大正解です！
+        </div>
+      </div>
+
+      <!-- メインタイプのおすすめ職業（自動細分化ピックアップ） -->
+      <div class="card no-print">
+        <h3 class="section-title">あなたにおすすめのリアル職業カード</h3>
+        <p class="section-sub">
+          あなたのメインタイプ・サブタイプ・興味ジャンルから相性を自動計算しました。カードをタップすると<strong>仕事内容・進路ルート図・狙える検定</strong>が見られます。
+        </p>
+
+        <div class="starred-panel" id="starred-panel" style="display:none;">
+          <div style="font-size:0.85rem; font-weight:800; color:#92400e; margin-bottom:6px;">
+            ★ あなたが「気になる！」をつけた職業（A4印刷シートに反映されます）
+          </div>
+          <div id="starred-list" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+        </div>
+
+        <div class="job-grid" id="res-main-jobs"></div>
+      </div>
+
+      <!-- 印刷専用：おすすめ職業＆気になる職業＆面談メモ -->
+      <div class="print-only card">
+        <div style="font-weight:800; font-size:10pt; margin-bottom:5px;">おすすめ職業 ＆ 気になった職業・狙える検定ヒント</div>
+        <div id="print-jobs-summary" style="font-size:8.8pt; line-height:1.5;"></div>
+        <div class="print-memo-box">
+          <div style="font-size:8.5pt; font-weight:800;">進路相談・面談メモ（気になった高校・学部・検定・次に調べること）</div>
+          <div class="print-memo-lines"></div>
+          <div class="print-memo-lines"></div>
+        </div>
+      </div>
+
+      <!-- 全57職業図鑑（折りたたみ） -->
+      <details class="accordion no-print">
+        <summary>全57職業図鑑をのぞいてみる（他のタイプ・進路別に探す）</summary>
+        <div style="margin-top:14px;">
+          <div class="filter-bar" id="catalog-filter-special">
+            <button type="button" class="filter-btn active" onclick="setCatalogFilter('special', 'all', this)">すべて（57）</button>
+            <button type="button" class="filter-btn" onclick="setCatalogFilter('special', 'vocational', this)">高卒・専門から目指せる</button>
+            <button type="button" class="filter-btn" onclick="setCatalogFilter('special', 'license', this)">国家資格・公務員試験あり</button>
+            <button type="button" class="filter-btn" onclick="setCatalogFilter('special', 'rare', this)">知られざる仕事だけ見る</button>
+          </div>
+          <div class="filter-bar" id="catalog-filter-type">
+            <button type="button" class="filter-btn active" onclick="setCatalogFilter('type', 'ALL', this)">全タイプ</button>
+            <button type="button" class="filter-btn" onclick="setCatalogFilter('type', 'A', this)">A 探究・分析</button>
+            <button type="button" class="filter-btn" onclick="setCatalogFilter('type', 'B', this)">B ものづくり</button>
+            <button type="button" class="filter-btn" onclick="setCatalogFilter('type', 'C', this)">C 表現</button>
+            <button type="button" class="filter-btn" onclick="setCatalogFilter('type', 'D', this)">D サポート</button>
+            <button type="button" class="filter-btn" onclick="setCatalogFilter('type', 'E', this)">E リーダー</button>
+            <button type="button" class="filter-btn" onclick="setCatalogFilter('type', 'F', this)">F 整理・実務</button>
+          </div>
+          <div class="job-grid" id="catalog-jobs-grid"></div>
+        </div>
+      </details>
+
+      <!-- 進路ルートのきほんガイド（折りたたみ） -->
+      <details class="accordion no-print">
+        <summary>進路ルートのきほんガイド（普通科・専門高校・高専・専門学校の違い）</summary>
+        <div class="guide-grid">
+          <div class="guide-item">
+            <h4>① 普通科 → 大学（・大学院）</h4>
+            まだ将来の職業が決まっていない人にも柔軟に対応できる王道ルート。医師・薬剤師・教員・公認心理師・研究者などは大学（または大学院）進学が基本です。
+          </div>
+          <div class="guide-item">
+            <h4>② 専門高校（工業・商業・農業・看護など）</h4>
+            高校のうちから簿記・測量・調理・整備などの実習や資格に挑戦できます。高卒就職が非常に強いほか、専門性を活かした大学推薦進学も増えています。
+          </div>
+          <div class="guide-item">
+            <h4>③ 高専（高等専門学校・5年一貫）</h4>
+            中学卒業後から5年間で、IT・機械・建築・航海士（商船高専）などの技術を本格的に学びます。就職率も大学編入率も非常に高い進路です。
+          </div>
+          <div class="guide-item">
+            <h4>④ 専門学校（2〜3年）・高卒採用</h4>
+            調理師・美容師・整備士・音響・看護・リハビリ系は専門学校で短期間に現場力を習得できます。警察官・消防士・鉄道運転士・板前など高卒すぐ現場に出る道も豊富です。
+          </div>
+        </div>
+      </details>
+
+      <!-- 画面表示用：アクションボタン -->
+      <div class="action-bar no-print">
+        <button type="button" class="btn-print" onclick="printSheet()">A4で印刷する（進路相談シート）</button>
+        <button type="button" class="btn-save-sheet" onclick="downloadPrintableSheet()">印刷用シートを保存（.html）</button>
+        <button type="button" class="btn-retry" onclick="backToLastQuestion()">← Q30の回答を直す</button>
+        <button type="button" class="btn-retry" onclick="resetQuiz()">最初からやり直す</button>
+      </div>
+
+      <!-- プレビュー環境などで印刷ダイアログが開かない場合の案内 -->
+      <div class="print-notice-box no-print" id="print-notice-box">
+        <div style="font-weight:800; margin-bottom:4px;">印刷画面が開かない場合のご案内</div>
+        <div>
+          プレビュー画面内では、ブラウザの制限により印刷ボタンが反応しないことがあります。<br>
+          その場合は<strong>「印刷用シートを保存（.html）」</strong>を押して保存したファイルをブラウザで開いて印刷するか、キーボードの <strong>Ctrl + P</strong>（Macは <strong>⌘ + P</strong>）をお試しください。
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- =========================================
+       職業詳細モーダル
+  ========================================= -->
+  <div class="modal-backdrop" id="job-modal" onclick="handleModalBackdrop(event)">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button type="button" class="modal-close" onclick="closeJobModal()" aria-label="閉じる">×</button>
+      <h3 class="modal-title" id="modal-title"></h3>
+      <div class="modal-tags" id="modal-tags"></div>
+
+      <div class="modal-section">
+        <div class="modal-label">どんな仕事？</div>
+        <div class="modal-text" id="modal-work"></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-label">やりがい・面白さ</div>
+        <div class="modal-text" id="modal-reward"></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-label">実は大変なこと・リアル</div>
+        <div class="modal-text" id="modal-hard"></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-label">なるための進路ルート図</div>
+        <div id="modal-routes"></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-label">関連資格 ＆ 中高生から狙える検定</div>
+        <div class="qual-grid">
+          <div class="qual-box">
+            <strong>将来取る主な資格・試験</strong>
+            <span id="modal-qual-main"></span>
+          </div>
+          <div class="qual-box">
+            <strong>中高生から挑戦できる検定</strong>
+            <span id="modal-qual-student"></span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-label">つながる学校の教科</div>
+        <div class="modal-text" id="modal-subjects"></div>
+      </div>
+
+      <button type="button" class="btn-star-toggle" id="modal-star-btn" onclick="toggleStarCurrentJob()">★ この職業を「気になる！」に登録する</button>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================
+       1. 基本データ定義（6タイプ・15称号・8興味）
+    ========================================= */
+    const TYPES = {
+      A: {
+        code: "A",
+        name: "探究・分析タイプ",
+        shortName: "探究・分析",
+        color: "#2563eb",
+        soft: "#eff6ff",
+        desc: "「なぜそうなるんだろう？」と物事の仕組みや原因を深く考えるのが得意。データや事実をもとに筋道を立てて答えを導き出す知的な強みを持っています。",
+        jhsAdvice: "「なぜ？」を大切にして、理科・数学・社会の資料読み取りや自由研究を楽しもう。普通科（理系・文理融合）や理数科など、探究活動が盛んな高校も視野に入ります。",
+        hsAdvice: "興味のあるテーマを大学の研究室や学部名と結びつけて調べてみよう。データサイエンス・理・工・医・薬・法・経済など、専門を深められる環境が力を伸ばします。"
+      },
+      B: {
+        code: "B",
+        name: "ものづくり・技術タイプ",
+        shortName: "ものづくり",
+        color: "#0d9488",
+        soft: "#f0fdfa",
+        desc: "頭で考えるだけでなく、自分の手や道具・技術を使って「形にする」ことに喜びを感じる実践派。目の前のモノを組み立てたり、直したり、極めたりする職人肌です。",
+        jhsAdvice: "普通科だけでなく、工業高校・高専（5年一貫）・調理や建築など実習の多い進路も大きな武器になります。まずはものづくりやPC・料理など手を動かす体験を増やそう。",
+        hsAdvice: "「座学中心の大学」か「実習重視の工学部・専門学校・現場」かをオープンキャンパスで比べてみよう。資格取得と実技スキルがそのまま将来の強みになります。"
+      },
+      C: {
+        code: "C",
+        name: "表現・クリエイティブタイプ",
+        shortName: "表現・創造",
+        color: "#db2777",
+        soft: "#fdf2f8",
+        desc: "自分なりの世界観やアイデアを、デザイン・言葉・映像・音・空間などで表現する感性の持ち主。「こうしたらもっと素敵・伝わる！」と工夫する力が光ります。",
+        jhsAdvice: "絵や音楽だけでなく、文章・動画・スライド作り・おしゃれの工夫も立派な表現力。普通科・美術科・総合学科など、自分の感性を伸ばせる環境を探してみよう。",
+        hsAdvice: "美大やデザイン系専門学校だけでなく、IT企業のUXデザインやメディア系・企画系学部など、表現力を活かせる進路は意外と広いです。作品（ポートフォリオ）を残しておこう。"
+      },
+      D: {
+        code: "D",
+        name: "サポート・ケアタイプ",
+        shortName: "サポート",
+        color: "#16a34a",
+        soft: "#f0fdf4",
+        desc: "相手の気持ちや体調の変化にいち早く気づき、寄り添って支える温かな力の持ち主。誰かの「ありがとう」や成長を間近で見ることが、最大のエネルギーになります。",
+        jhsAdvice: "医療・福祉・教育・スポーツサポート・動物看護など、人を支える仕事は国家資格が豊富。普通科から大学・専門学校へ進むほか、看護科などの専門高校も選択肢になります。",
+        hsAdvice: "同じ「支える」でも、医療（看護・リハビリ）、心理、教育、接客・ITサポートでは学び方が違います。自分がどんな場面で人を助けたいかを軸に学部・専門学校を比べよう。"
+      },
+      E: {
+        code: "E",
+        name: "リーダー・挑戦タイプ",
+        shortName: "リーダー",
+        color: "#ea580c",
+        soft: "#fff7ed",
+        desc: "目標に向かって人やモノを動かし、新しいことに飛び込む行動力の持ち主。変化やピンチにも臆せず、「どうすればうまくいくか」を前向きに仕掛けられます。",
+        jhsAdvice: "部活や行事の運営、商業高校・国際系・探究に力を入れる普通科など、人と関わり挑戦できる環境が向いています。英語やプレゼン力を磨くと一気に世界が広がります。",
+        hsAdvice: "経営・商学・経済・国際・メディア系など実践的な学びがおすすめ。在学中からイベント企画やビジネスコンテスト、資格挑戦など「自分から動いた経験」が最大の武器になります。"
+      },
+      F: {
+        code: "F",
+        name: "整理・実務タイプ",
+        shortName: "整理・実務",
+        color: "#4f46e5",
+        soft: "#eef2ff",
+        desc: "ルールや段取りを整え、ミスなく正確に物事をやり抜く高い信頼感の持ち主。縁の下の力持ちとして、チームや社会の安全・安心をしっかりと守る力があります。",
+        jhsAdvice: "コツコツ積み上げる力は受験でも資格試験でも最強の武器。普通科や商業高校などで簿記・英語・情報の基礎を固めておくと、公務員や国家資格の道が大きく開けます。",
+        hsAdvice: "法学・経済・商学・情報系や、高卒・大卒公務員、品質管理など「正確さが評価される分野」が狙い目。計画的な勉強スタイルを活かして早めに検定・資格を取得しよう。"
+      }
+    };
+
+    /* メイン×サブ 全15パターンの称号（順序不問でペア参照） */
+    const COMBOS = {
+      "A-B": { title: "科学と技術の発明家", catch: "「なぜ？」を突き止め、自分の手で形にするハイブリッド型" },
+      "A-C": { title: "知性派クリエイター", catch: "深い知識と独自のセンスを掛け合わせるアイデアの泉" },
+      "A-D": { title: "頭脳派サポーター", catch: "的確な分析と温かな気配りで人を救う頼れる存在" },
+      "A-E": { title: "戦略家チャレンジャー", catch: "データと行動力で未来を切り拓くスマートなリーダー" },
+      "A-F": { title: "精密なロジカルマスター", catch: "高い分析力と正確さで難題を解き明かすプロフェッショナル" },
+      "B-C": { title: "感性豊かなクラフトマン", catch: "確かな技術に美しさと遊び心を宿らせる表現職人" },
+      "B-D": { title: "現場の頼れるスペシャリスト", catch: "自分の技術で誰かの困りごとを直接解決できる実力派" },
+      "B-E": { title: "行動派エンジニアリーダー", catch: "現場を知り尽くし、新しい仕組みを動かす実践型リーダー" },
+      "B-F": { title: "安全と品質の守護職人", catch: "緻密な技術とルール遵守で社会の土台を支えるプロ" },
+      "C-D": { title: "心に届く表現サポーター", catch: "相手の気持ちを汲み取り、表現の力で笑顔を生み出す人" },
+      "C-E": { title: "世界を動かすプロデューサー", catch: "魅力的なアイデアと発信力で人を巻き込む仕掛け人" },
+      "C-F": { title: "計画派デザインプランナー", catch: "豊かな感性をきっちり形とスケジュールに落とし込める人" },
+      "D-E": { title: "みんなを引っ張る太陽リーダー", catch: "仲間を思いやりながらチームを前へ導く推進力の持ち主" },
+      "D-F": { title: "安心感No.1の信頼パートナー", catch: "丁寧な気配りと誠実な仕事ぶりで誰からも頼られる存在" },
+      "E-F": { title: "堅実なプロジェクト司令塔", catch: "大きな挑戦を確かな段取りと管理力で成功へ導く指揮官" }
+    };
+
+    /* ステップ0：個人的な興味ジャンル（8選） */
+    const INTERESTS = [
+      { id: "game", icon: "🎮", name: "ゲーム・アニメ・動画", sub: "ゲーム実況、アニメ、YouTube、VTuber、物語考察" },
+      { id: "sport", icon: "⚽", name: "スポーツ・体", sub: "部活、試合観戦、筋トレ、ダンス、健康・トレーニング" },
+      { id: "art", icon: "🎵", name: "音楽・アート・デザイン", sub: "推しアーティスト、イラスト、写真、おしゃれな空間" },
+      { id: "food", icon: "🍔", name: "グルメ・料理・ファッション", sub: "カフェ巡り、料理・お菓子作り、コーデ、コスメ" },
+      { id: "tech", icon: "💻", name: "スマホ・機械・乗り物", sub: "ガジェット、AI、電車、車、飛行機、船、ロボット" },
+      { id: "nature", icon: "🐾", name: "動物・自然・生き物", sub: "ペット、水族館、生き物、天気、環境・地球" },
+      { id: "story", icon: "📚", name: "歴史・物語・世界の文化", sub: "小説、漫画、歴史人物、海外の文化・語学・旅行" },
+      { id: "trend", icon: "🗣️", name: "流行・SNS・人との会話", sub: "トレンド、友達と話す、イベント、買い物・お店" }
+    ];
+
+    const INTEREST_TYPE_TEMPLATES = {
+      A: "好きな分野の「データ分析・研究・仕組み解明」のプロとして関わる道があります。表舞台に出なくても、頭脳と探究心でその業界をレベルアップさせる重要なポジションです。",
+      B: "好きな分野を支える「道具・システム・設備・商品そのものを作る」職人・技術者として関わる道があります。確かな技術があれば、大好きな世界の最前線を裏から支えられます。",
+      C: "好きな分野の魅力を「デザイン・映像・音・言葉で伝える」クリエイターとして関わる道があります。自分の感性を活かして、その世界のファンを増やす仕事が向いています。",
+      D: "好きな分野を楽しむ人や挑戦する人を「一番近くで支える・教える・ケアする」プロとして関わる道があります。プレイヤーを支える伴走者として大きなやりがいを感じられます。",
+      E: "好きな分野を世の中に広める「企画・プロデュース・広報・運営」として関わる道があります。プレイヤーにならなくても、ブームやイベントを仕掛ける主役になれます。",
+      F: "好きな分野が安全・正確に回るよう「進行管理・品質チェック・お金・ルールを守る」プロとして関わる道があります。実はどの業界でも一番頼りにされる不可欠なポジションです。"
+    };
+
+    /* =========================================
+       2. 全30問データ（6タイプ各20回・4心理軸各15回 均等設計）
+       axis: solo/team, logic/feel, plan/action, deep/wide
+    ========================================= */
+    const QUESTIONS = [
+      // Part 1: 学校生活・勉強スタイル (Q1-Q10)
+      {
+        part: "Part 1：学校生活・勉強スタイル",
+        text: "テスト勉強を始めるとき、まず最初にやりがちなのは？",
+        options: [
+          { text: "出そうな範囲や点数の配分を分析して作戦を立てる", type: "A", axis: "logic" },
+          { text: "まずはワークや過去問に手を動かして解いてみる", type: "B", axis: "action" },
+          { text: "きれいなノートや色分け・図解でまとめたくなる", type: "C", axis: "deep" },
+          { text: "テスト当日までの日割りスケジュール表をきっちり作る", type: "F", axis: "plan" }
+        ]
+      },
+      {
+        part: "Part 1：学校生活・勉強スタイル",
+        text: "学校の授業で、思わず集中してしまうのはどんな時間？",
+        options: [
+          { text: "実験や資料から「なぜこうなるのか」を解き明かす時間", type: "A", axis: "deep" },
+          { text: "工作・調理・PC実習など実際に手を動かす時間", type: "B", axis: "solo" },
+          { text: "友達とペアやグループで教え合いながら進める時間", type: "D", axis: "team" },
+          { text: "発表やディベートで自分の意見をみんなに伝える時間", type: "E", axis: "wide" }
+        ]
+      },
+      {
+        part: "Part 1：学校生活・勉強スタイル",
+        text: "わからない問題に出会ったとき、どう解決することが多い？",
+        options: [
+          { text: "解説をじっくり読み込み、公式の成り立ちまで納得したい", type: "A", axis: "solo" },
+          { text: "先生や得意な友達にすぐ聞いてヒントをもらう", type: "D", axis: "team" },
+          { text: "とりあえず別のやり方をどんどん試してみる", type: "E", axis: "action" },
+          { text: "基本の例題に戻って、手順を1つずつ確認し直す", type: "F", axis: "plan" }
+        ]
+      },
+      {
+        part: "Part 1：学校生活・勉強スタイル",
+        text: "文化祭や体育祭のクラス準備。自然と引き受けやすい役割は？",
+        options: [
+          { text: "大道具・小道具の制作や機材セッティングなどの作業班", type: "B", axis: "deep" },
+          { text: "ポスター・衣装・BGMなど見た目や演出を考える班", type: "C", axis: "feel" },
+          { text: "全体のリーダーや司会・呼び込みなど盛り上げ役", type: "E", axis: "wide" },
+          { text: "予算管理・買い出しリスト・タイムテーブル管理", type: "F", axis: "logic" }
+        ]
+      },
+      {
+        part: "Part 1：学校生活・勉強スタイル",
+        text: "レポートや自由研究のテーマを自由に決めていいなら？",
+        options: [
+          { text: "身近な疑問をアンケートや実験で検証するテーマ", type: "A", axis: "logic" },
+          { text: "実際に何かを作ったり修理・改良したりするテーマ", type: "B", axis: "solo" },
+          { text: "自分の好きな作品・音楽・デザインの魅力を伝えるテーマ", type: "C", axis: "feel" },
+          { text: "困っている人や地域の課題を助けるアイデアを調べるテーマ", type: "D", axis: "wide" }
+        ]
+      },
+      {
+        part: "Part 1：学校生活・勉強スタイル",
+        text: "新しいアプリやゲームを始めたときの進め方は？",
+        options: [
+          { text: "攻略データや効率のいい育成ルートを調べてから進める", type: "A", axis: "plan" },
+          { text: "キャラメイクや部屋のレイアウトなど見た目にこだわる", type: "C", axis: "deep" },
+          { text: "友達を誘って協力プレイや情報交換を楽しむ", type: "D", axis: "team" },
+          { text: "チュートリアルを飛ばしてでもまず触って覚える", type: "E", axis: "action" }
+        ]
+      },
+      {
+        part: "Part 1：学校生活・勉強スタイル",
+        text: "部活や習い事で「楽しい！」と感じる瞬間は？",
+        options: [
+          { text: "昨日できなかった技や技術が、練習でできるようになったとき", type: "B", axis: "deep" },
+          { text: "自分なりの工夫や表現が周りに「いいね」と言われたとき", type: "C", axis: "feel" },
+          { text: "後輩に教えたり、仲間のサポートがうまくいったとき", type: "D", axis: "team" },
+          { text: "決まったルーティンや基礎練習をミスなくやり切れたとき", type: "F", axis: "plan" }
+        ]
+      },
+      {
+        part: "Part 1：学校生活・勉強スタイル",
+        text: "グループ学習で話し合いが止まってしまった。あなたはどうする？",
+        options: [
+          { text: "「まず論点を整理しよう」とホワイトボードにまとめる", type: "A", axis: "logic" },
+          { text: "発言できていない人の意見をそっと聞いてあげる", type: "D", axis: "feel" },
+          { text: "「とりあえずこの案で進めてみない？」と流れを作る", type: "E", axis: "action" },
+          { text: "残り時間とやるべきタスクを確認して役割を割り振る", type: "F", axis: "plan" }
+        ]
+      },
+      {
+        part: "Part 1：学校生活・勉強スタイル",
+        text: "自分の机やスマホのホーム画面の傾向に近いのは？",
+        options: [
+          { text: "道具やガジェットがすぐ手に取れる実用的スタイル", type: "B", axis: "solo" },
+          { text: "壁紙や配置の雰囲気・統一感にちょっとこだわる", type: "C", axis: "feel" },
+          { text: "話題のアプリや新しいものをどんどん入れて試す", type: "E", axis: "wide" },
+          { text: "フォルダ分けや定位置が決まっていてスッキリしている", type: "F", axis: "plan" }
+        ]
+      },
+      {
+        part: "Part 1：学校生活・勉強スタイル",
+        text: "先生や友達から褒められると、一番うれしい言葉は？",
+        options: [
+          { text: "「よくそこまで調べたね！視点が鋭いね」", type: "A", axis: "deep" },
+          { text: "「手先が器用だね！完成度が高い！」", type: "B", axis: "solo" },
+          { text: "「センスあるね！発想が面白い！」", type: "C", axis: "wide" },
+          { text: "「あなたがいると安心する、ありがとう！」", type: "D", axis: "feel" }
+        ]
+      },
+
+      // Part 2: 人間関係・内面のクセ・ストレス対処 (Q11-Q20)
+      {
+        part: "Part 2：人間関係・内面のクセ",
+        text: "休日、一番エネルギーが回復する過ごし方は？",
+        options: [
+          { text: "1人で好きなことを調べたり、本・動画に没頭する", type: "A", axis: "solo" },
+          { text: "絵・音楽・料理・制作など自分の世界を楽しむ", type: "C", axis: "deep" },
+          { text: "仲のいい友達や家族とゆっくりおしゃべりする", type: "D", axis: "team" },
+          { text: "行ったことのない場所やイベントに出かけて刺激をもらう", type: "E", axis: "action" }
+        ]
+      },
+      {
+        part: "Part 2：人間関係・内面のクセ",
+        text: "友達が落ち込んで相談してきたとき、あなたの自然な反応は？",
+        options: [
+          { text: "何が原因かを整理して、具体的な解決策を一緒に考える", type: "A", axis: "logic" },
+          { text: "まずは「大変だったね」と気持ちをしっかり受け止める", type: "D", axis: "feel" },
+          { text: "「よし、気晴らしに行こう！」と前向きに引っ張る", type: "E", axis: "action" },
+          { text: "次に同じことが起きないよう、現実的な手順を一緒に確認する", type: "F", axis: "plan" }
+        ]
+      },
+      {
+        part: "Part 2：人間関係・内面のクセ",
+        text: "実はちょっとストレスを感じやすいのはどんな状況？",
+        options: [
+          { text: "理由も説明されずに「とにかくやって」と言われること", type: "A", axis: "logic" },
+          { text: "ずっと座って話を聞くだけで、何も作れない・動けないこと", type: "B", axis: "action" },
+          { text: "みんな同じやり方を強制されて、工夫の余地がないこと", type: "C", axis: "solo" },
+          { text: "予定がコロコロ変わったり、ルールが曖昧なまま進むこと", type: "F", axis: "plan" }
+        ]
+      },
+      {
+        part: "Part 2：人間関係・内面のクセ",
+        text: "初対面の人が多い場所（新しいクラスや塾など）では？",
+        options: [
+          { text: "まずは周りの空気や人の特徴を静かに観察する", type: "A", axis: "solo" },
+          { text: "何か共通の作業や実技があると一気に打ち解けやすい", type: "B", axis: "deep" },
+          { text: "緊張している人に気づいて、優しく声をかけたくなる", type: "D", axis: "team" },
+          { text: "自分から話しかけて、早めに輪を広げていく方だ", type: "E", axis: "wide" }
+        ]
+      },
+      {
+        part: "Part 2：人間関係・内面のクセ",
+        text: "何か大きなミスをしてしまったとき、心の中でどう切り替えやすい？",
+        options: [
+          { text: "「次に活かすために、どこを直せばいいか」技術面を見直す", type: "B", axis: "logic" },
+          { text: "音楽を聴いたり好きなものにふれて、まず気持ちを整える", type: "C", axis: "feel" },
+          { text: "「まあ次で取り返せばいい！」と行動で挽回しようとする", type: "E", axis: "action" },
+          { text: "チェックリストを作るなど、二度と起きない仕組みを考える", type: "F", axis: "plan" }
+        ]
+      },
+      {
+        part: "Part 2：人間関係・内面のクセ",
+        text: "人からお願いごとをされたとき、ついやってしまうのは？",
+        options: [
+          { text: "「本当にそれがベストか？」と改善案まで考えてしまう", type: "A", axis: "logic" },
+          { text: "「こうしたらもっとカッコよくなるのに」とアレンジを加える", type: "C", axis: "deep" },
+          { text: "自分が忙しくても、断れずに引き受けてしまうことが多い", type: "D", axis: "feel" },
+          { text: "期限と内容をメモして、約束通りきっちり仕上げる", type: "F", axis: "plan" }
+        ]
+      },
+      {
+        part: "Part 2：人間関係・内面のクセ",
+        text: "映画や漫画を観たあと、一番印象に残りやすいのは？",
+        options: [
+          { text: "伏線や世界設定のロジック・トリックの巧みさ", type: "A", axis: "deep" },
+          { text: "メカ・料理・建物・アクションなどのリアルな作り込み", type: "B", axis: "solo" },
+          { text: "映像の色使い・音楽・セリフ回しなどのエモさ", type: "C", axis: "feel" },
+          { text: "登場人物の心の動きや、仲間との絆のシーン", type: "D", axis: "team" }
+        ]
+      },
+      {
+        part: "Part 2：人間関係・内面のクセ",
+        text: "旅行や遠足の計画を立てるとしたら、どれが一番ワクワクする？",
+        options: [
+          { text: "移動ルートや乗り継ぎを無駄なく完璧に組むこと", type: "F", axis: "plan" },
+          { text: "現地の体験工房やアクティビティを思いきり楽しむこと", type: "B", axis: "action" },
+          { text: "映えるスポットやおしゃれなお店を巡ること", type: "C", axis: "wide" },
+          { text: "みんなが楽しめるように企画して盛り上げること", type: "E", axis: "team" }
+        ]
+      },
+      {
+        part: "Part 2：人間関係・内面のクセ",
+        text: "自分の「隠れた強み」に近いと感じるのはどれ？",
+        options: [
+          { text: "物事を客観的に見て、冷静に判断できるところ", type: "A", axis: "logic" },
+          { text: "コツコツ練習して、目に見えるスキルを身につけられるところ", type: "B", axis: "solo" },
+          { text: "人のちょっとした表情や変化に気づけるところ", type: "D", axis: "feel" },
+          { text: "地道な作業でも、手を抜かずに最後までやり切れるところ", type: "F", axis: "deep" }
+        ]
+      },
+      {
+        part: "Part 2：人間関係・内面のクセ",
+        text: "締め切りがある課題への取り組み方は？",
+        options: [
+          { text: "早めに全体像を把握し、逆算して余裕を持って終わらせる", type: "F", axis: "plan" },
+          { text: "こだわりたい部分に時間を使いすぎてギリギリになりがち", type: "C", axis: "deep" },
+          { text: "友達と「一緒にやろう」と約束すると一気に進む", type: "D", axis: "team" },
+          { text: "締切直前のスリルや勢いで一気に仕上げる瞬発力がある", type: "E", axis: "action" }
+        ]
+      },
+
+      // Part 3: 価値観・将来のこだわり (Q21-Q30)
+      {
+        part: "Part 3：価値観・将来のこだわり",
+        text: "大人になって働くとき、一番大事にしたい価値観は？",
+        options: [
+          { text: "知的好奇心を満たし、専門知識を深め続けられること", type: "A", axis: "deep" },
+          { text: "自分の技術や腕で、確かなモノ・サービスを生み出せること", type: "B", axis: "solo" },
+          { text: "誰かの笑顔や「助かったよ」を直接感じられること", type: "D", axis: "feel" },
+          { text: "収入や生活が安定していて、社会に信頼されること", type: "F", axis: "plan" }
+        ]
+      },
+      {
+        part: "Part 3：価値観・将来のこだわり",
+        text: "もし新しいカフェをオープンするなら、どの担当をやってみたい？",
+        options: [
+          { text: "焙煎やレシピを極めて、最高の一杯・料理を作る", type: "B", axis: "deep" },
+          { text: "お店の内装・ロゴ・メニュー表のデザインを手がける", type: "C", axis: "solo" },
+          { text: "SNS発信やコラボ企画でお客さんを集めるプロデューサー", type: "E", axis: "wide" },
+          { text: "売上管理・仕入れ・スタッフのシフトを整える店長補佐", type: "F", axis: "logic" }
+        ]
+      },
+      {
+        part: "Part 3：価値観・将来のこだわり",
+        text: "将来、どんなタイプの「プロ」に憧れる？",
+        options: [
+          { text: "誰も知らない真実や新しい法則を発見する研究者タイプ", type: "A", axis: "solo" },
+          { text: "自分の感性で世の中に作品や感動を届ける表現者タイプ", type: "C", axis: "wide" },
+          { text: "チームを率いて大きなプロジェクトを成功させる挑戦者タイプ", type: "E", axis: "team" },
+          { text: "絶対にミスが許されない現場を守り抜く守護者タイプ", type: "F", axis: "logic" }
+        ]
+      },
+      {
+        part: "Part 3：価値観・将来のこだわり",
+        text: "ニュースやSNSで思わず目にとまりやすい話題は？",
+        options: [
+          { text: "宇宙・AI・医療・科学の新発見やデータ解説", type: "A", axis: "wide" },
+          { text: "最新ガジェット・建築・職人技・乗り物の裏側", type: "B", axis: "deep" },
+          { text: "教育・福祉・スポーツ選手・動物の心温まるストーリー", type: "D", axis: "feel" },
+          { text: "ヒット商品・起業家・話題のイベントやビジネスの裏話", type: "E", axis: "wide" }
+        ]
+      },
+      {
+        part: "Part 3：価値観・将来のこだわり",
+        text: "働く場所やスタイルとして、理想に近いのは？",
+        options: [
+          { text: "研究所や静かなオフィスで、じっくり思考に集中できる環境", type: "A", axis: "solo" },
+          { text: "工場・スタジオ・キッチン・整備場など現場感のある場所", type: "B", axis: "action" },
+          { text: "病院・学校・ジムなど人と直接ふれあえる温かい場所", type: "D", axis: "team" },
+          { text: "ルールや役割が明確で、落ち着いて実力を発揮できる組織", type: "F", axis: "plan" }
+        ]
+      },
+      {
+        part: "Part 3：価値観・将来のこだわり",
+        text: "「これだけは避けたいな…」と思う働き方は？",
+        options: [
+          { text: "毎日まったく同じ単純作業のくり返しで、刺激がないこと", type: "E", axis: "action" },
+          { text: "誰の役に立っているのか実感がわかない仕事", type: "D", axis: "feel" },
+          { text: "自分のアイデアや個性を一切出せない仕事", type: "C", axis: "wide" },
+          { text: "見通しが立たず、いつもバタバタと場当たり的な仕事", type: "F", axis: "plan" }
+        ]
+      },
+      {
+        part: "Part 3：価値観・将来のこだわり",
+        text: "10年後の自分になっていたい姿に一番近いのは？",
+        options: [
+          { text: "「この分野ならあの人に聞こう」と言われる専門家", type: "A", axis: "deep" },
+          { text: "「確かな腕がある」と全国・世界で通用する技術者", type: "B", axis: "solo" },
+          { text: "「あの人の作品・センスが好き」とファンがつく表現者", type: "C", axis: "feel" },
+          { text: "「一緒にいると元気になる」と周りを動かすリーダー", type: "E", axis: "team" }
+        ]
+      },
+      {
+        part: "Part 3：価値観・将来のこだわり",
+        text: "AIが進化するこれからの時代、自分が伸ばしたい力は？",
+        options: [
+          { text: "AIを使いこなし、データから本質を見抜く分析力", type: "A", axis: "logic" },
+          { text: "人間にしかできない手仕事・現場対応・ものづくり力", type: "B", axis: "action" },
+          { text: "人の心に寄り添い、信頼関係を築くコミュニケーション力", type: "D", axis: "team" },
+          { text: "AIのミスを見抜き、安全やルールを守るチェック・管理力", type: "F", axis: "logic" }
+        ]
+      },
+      {
+        part: "Part 3：価値観・将来のこだわり",
+        text: "もし1つだけ「超人的な才能」をもらえるなら？",
+        options: [
+          { text: "どんな複雑な仕組みや暗号も一瞬で見抜く頭脳", type: "A", axis: "logic" },
+          { text: "頭の中のイメージをそのまま完璧に表現できるセンス", type: "C", axis: "deep" },
+          { text: "話した相手の悩みや本音を自然と和らげる癒やしの力", type: "D", axis: "feel" },
+          { text: "初対面の人でも一瞬で味方につけるカリスマ発信力", type: "E", axis: "wide" }
+        ]
+      },
+      {
+        part: "Part 3：価値観・将来のこだわり",
+        text: "最後に！進路を選ぶとき、どんな気持ちで決めたい？",
+        options: [
+          { text: "手に職をつけて、どんな時代でも食べていける力を持ちたい", type: "B", axis: "plan" },
+          { text: "自分がワクワクして夢中になれる表現や世界を追いかけたい", type: "C", axis: "action" },
+          { text: "人とのつながりや感謝を感じられる道を選びたい", type: "D", axis: "team" },
+          { text: "大きな目標や新しい景色に向かって挑戦し続けたい", type: "E", axis: "wide" }
+        ]
+      }
+    ];
+
+    /* =========================================
+       3. 全57職業データベース（進路ルート・資格・検定・細分化タグ付き）
+       category: classic(定番), craft(現場・職人), rare(知られざる仕事)
+    ========================================= */
+    const JOBS = [
+      // --- A: 探究・分析タイプ（10職） ---
+      {
+        id: "doctor", type: "A", subMatch: ["D", "F"], interests: ["nature", "sport"], category: "classic",
+        vocational: false, license: true,
+        name: "医師", tags: ["理系必須", "国家資格", "大学6年"],
+        short: "病気やケガの原因を診断し、治療で人の命と健康を守る医療のプロ。",
+        work: "患者さんの症状や検査データをもとに病名を特定し、薬の処方や手術を行います。病院勤務だけでなく、研究や地域医療など活躍の場は広いです。",
+        reward: "自分の判断と治療で人の命を救い、回復した患者さんから直接感謝される大きなやりがいがあります。",
+        hard: "大学6年間＋研修医期間の長い学びが必要で、人の命を預かる責任と不規則な勤務に向き合う覚悟がいります。",
+        routes: [{ name: "王道ルート", steps: ["普通科（理系）", "大学（医学部・6年）", "医師国家試験", "病院で研修・勤務"] }],
+        qualMain: "医師免許（国家資格）", qualStudent: "英検2級〜準1級・数検・理科の探究実績", subjects: "数学・理科（生物・化学・物理）・英語"
+      },
+      {
+        id: "professor", type: "A", subMatch: ["D", "C"], interests: ["story", "nature", "tech"], category: "classic",
+        vocational: false, license: false,
+        name: "大学教授・学者", tags: ["文理不問", "大学院", "学問を極める"],
+        short: "専門分野の研究を極めながら、大学生に学問の面白さを伝える仕事。",
+        work: "歴史・心理・物理・AIなど自分の専門テーマを深く研究して論文を発表し、大学で講義やゼミの指導を行います。",
+        reward: "まだ人類が知らない発見に挑めるロマンがあり、自分の研究が社会や次世代の学生に受け継がれます。",
+        hard: "大学院（博士課程）まで進む長い道のりがあり、大学教員のポストを得る競争も厳しい世界です。",
+        routes: [{ name: "王道ルート", steps: ["普通科", "大学（興味のある学部）", "大学院（修士・博士）", "大学教員・研究機関"] }],
+        qualMain: "博士号（学位）", qualStudent: "英検2級〜準1級・漢検・各種科学/論文コンテスト", subjects: "英語・国語・専門にしたい教科全般"
+      },
+      {
+        id: "researcher", type: "A", subMatch: ["B", "F"], interests: ["tech", "nature", "food"], category: "classic",
+        vocational: false, license: false,
+        name: "企業研究者・開発職", tags: ["理系中心", "新技術開発"],
+        short: "新薬・新素材・AI・食品など、世の中にない新しい価値を生み出す仕事。",
+        work: "メーカーやIT企業の研究所で、仮説を立てて実験・データ検証をくり返し、次世代の商品や技術を開発します。",
+        reward: "自分が開発した技術や商品が全国の店頭や世界中で使われる瞬間は格別の達成感があります。",
+        hard: "実験が何十回も失敗するのは当たり前。粘り強さと、コストや納期を意識するビジネス感覚も求められます。",
+        routes: [{ name: "王道ルート", steps: ["普通科（理系）・理数科", "大学（理・工・農・薬学部）", "大学院（修士）", "メーカー研究所"] }],
+        qualMain: "危険物取扱者・TOEIC（高スコア）", qualStudent: "数検・英検・危険物取扱者（乙種4類）", subjects: "数学・理科（物理・化学・生物）・英語"
+      },
+      {
+        id: "pharmacist", type: "A", subMatch: ["D", "F"], interests: ["nature", "food"], category: "classic",
+        vocational: false, license: true,
+        name: "薬剤師", tags: ["理系必須", "国家資格", "大学6年"],
+        short: "薬の専門家として、安全で効果的な治療を患者さんと医師の間で支える仕事。",
+        work: "処方箋にもとづいて薬を調合し、飲み合わせや副作用をチェックして患者さんに分かりやすく説明します。病院・薬局・製薬会社で活躍します。",
+        reward: "薬の知識で副作用を防ぎ、地域の人の健康を身近に支えられます。全国どこでも働きやすいのも強みです。",
+        hard: "薬学部6年間の勉強量が多く、新しい薬の知識をずっとアップデートし続ける必要があります。",
+        routes: [{ name: "王道ルート", steps: ["普通科（理系）", "大学（薬学部・6年）", "薬剤師国家試験", "病院・薬局・製薬会社"] }],
+        qualMain: "薬剤師免許（国家資格）", qualStudent: "英検・数検・化学/生物の基礎固め", subjects: "化学・生物・数学・英語"
+      },
+      {
+        id: "datascientist", type: "A", subMatch: ["B", "E"], interests: ["game", "tech", "trend"], category: "rare",
+        vocational: false, license: false,
+        name: "データサイエンティスト", tags: ["文理不問", "IT・AI注目職"],
+        short: "大量のデータから法則を見つけ、企業や社会の課題を解決する頭脳派プロ。",
+        work: "AIや統計学・プログラミングを使い、売上予測・ゲームのバランス調整・渋滞予測などデータから最適な答えを導きます。",
+        reward: "感覚ではなく数字で「なるほど！」と周囲を納得させ、大きな成果を出せる現代の花形職です。",
+        hard: "データの整理など地道な前処理が多く、数字の専門知識を分かりやすく伝える説明力も必要です。",
+        routes: [
+          { name: "王道ルート", steps: ["普通科（理系・文理融合）", "大学（データサイエンス・情報・経済学部）", "IT企業・メーカー"] },
+          { name: "別ルート", steps: ["情報科・商業科", "高専・大学で統計とプログラミングを学ぶ", "企業へ就職"] }
+        ],
+        qualMain: "統計検定・基本情報技術者・G検定", qualStudent: "ITパスポート・数検・情報処理技能検定", subjects: "数学・情報・英語"
+      },
+      {
+        id: "patent", type: "A", subMatch: ["F", "B"], interests: ["tech", "story"], category: "rare",
+        vocational: false, license: true,
+        name: "弁理士・知財の専門家", tags: ["文理不問", "国家資格", "知的財産"],
+        short: "新しい発明・デザイン・ブランドを「特許」などの法律で守るスペシャリスト。",
+        work: "企業や発明家から新技術の仕組みを聞き取り、特許庁へ出願する書類を作成したり、コピー商品から権利を守ったりします。",
+        reward: "世に出る前の最先端技術にいち早く触れられ、理系と法律の両方を活かして高収入も狙えます。",
+        hard: "弁理士試験は難関で、技術の内容を法律の言葉で正確に書く高い文章力が求められます。",
+        routes: [{ name: "王道ルート", steps: ["普通科（理系・文系）", "大学（工学部・理学部・法学部など）", "企業知財部・特許事務所", "弁理士試験"] }],
+        qualMain: "弁理士（国家資格）・知的財産管理技能検定", qualStudent: "漢検・英検・知的財産管理技能検定3級", subjects: "国語・理科・社会（公民）・英語"
+      },
+      {
+        id: "curator", type: "A", subMatch: ["C", "D"], interests: ["story", "art", "nature"], category: "rare",
+        vocational: false, license: true,
+        name: "学芸員（博物館・美術館）", tags: ["文理不問", "国家資格", "文化・歴史"],
+        short: "歴史資料・美術品・恐竜化石などを研究・保存し、展示を企画する仕事。",
+        work: "博物館や美術館で資料の調査研究や修復管理を行い、来館者がワクワクする特別展の企画・解説を担当します。",
+        reward: "大好きな歴史・美術・自然の資料に囲まれ、その魅力を次の世代へ伝えることができます。",
+        hard: "採用枠が少なく競争率が高いため、大学院進学や専門分野での実績づくりが有利になります。",
+        routes: [{ name: "王道ルート", steps: ["普通科", "大学（文学・歴史・美術・理学など＋学芸員課程）", "大学院", "博物館・美術館の採用試験"] }],
+        qualMain: "学芸員（国家資格）", qualStudent: "歴史能力検定・世界遺産検定・漢検", subjects: "社会（歴史）・美術・理科・国語"
+      },
+      {
+        id: "sport_analyst", type: "A", subMatch: ["D", "E"], interests: ["sport", "tech"], category: "rare",
+        vocational: false, license: false,
+        name: "スポーツアナリスト", tags: ["文理不問", "プロスポーツ裏方"],
+        short: "試合の映像やデータを分析し、チームを勝利に導く戦術の頭脳。",
+        work: "専用ソフトで選手の走行距離・シュート傾向・相手のクセを数値化し、監督や選手に分かりやすい映像レポートを提案します。",
+        reward: "プロ選手にならなくても、自分の分析で強豪チームに勝てた瞬間は選手と同じくらい感動します。",
+        hard: "試合直後の深夜まで映像編集と分析が続くこともあり、スポーツ知識とITスキルの両方が必要です。",
+        routes: [{ name: "王道ルート", steps: ["普通科", "大学（スポーツ科学・情報・データサイエンス学部）", "学生アナリスト経験", "プロチーム・スポーツデータ会社"] }],
+        qualMain: "統計検定・スポーツアナリスト関連講座", qualStudent: "ITパスポート・数検・部活の試合記録分析", subjects: "数学・情報・保健体育・英語"
+      },
+      {
+        id: "forensic", type: "A", subMatch: ["F", "B"], interests: ["nature", "story"], category: "rare",
+        vocational: false, license: true,
+        name: "科捜研の研究員", tags: ["理系必須", "公務員試験", "科学捜査"],
+        short: "DNA・指紋・薬物・音声などを科学的に鑑定し、事件解決を支える公務員。",
+        work: "都道府県警察の科学捜査研究所に所属し、事件現場のわずかな証拠を最新機器で分析して客観的な鑑定書を作成します。",
+        reward: "自分の科学的な鑑定結果が真実を明らかにし、社会の安全と正義を守る誇りある仕事です。",
+        hard: "採用人数が毎年ごくわずかで倍率が高く、少しのミスも許されない緊張感の中で鑑定を行います。",
+        routes: [{ name: "王道ルート", steps: ["普通科（理系）", "大学（理・工・薬・農学部など）", "都道府県警・研究職公務員試験", "科学捜査研究所"] }],
+        qualMain: "地方公務員試験（研究職）・臨床検査技師等（分野による）", qualStudent: "数検・理科の実験観察力・英検", subjects: "化学・生物・物理・数学"
+      },
+      {
+        id: "weather", type: "A", subMatch: ["F", "C"], interests: ["nature", "tech"], category: "rare",
+        vocational: false, license: true,
+        name: "気象予報士", tags: ["文理不問", "国家資格", "データ予測"],
+        short: "天気図や衛星データから気象を予測し、防災やビジネスを支えるプロ。",
+        work: "テレビのお天気解説だけでなく、民間気象会社で航空・船舶の安全判断、コンビニの仕入れ予測、防災情報の提供などを行います。",
+        reward: "自然現象を読み解き、人の命や暮らし・企業の判断を直接助けられる幅広い活躍の場があります。",
+        hard: "気象予報士試験は合格率5%前後の難関国家資格。物理や数学の計算にも粘り強く取り組む必要があります。",
+        routes: [{ name: "王道ルート", steps: ["普通科", "大学（理学・気象・情報・文系学部も可）", "気象予報士試験", "民間気象会社・放送局・気象庁"] }],
+        qualMain: "気象予報士（国家資格）", qualStudent: "数検・理科（地学/物理）・防災士への関心", subjects: "理科（地学・物理）・数学・地理"
+      },
+
+      // --- B: ものづくり・技術タイプ（9職） ---
+      {
+        id: "it_engineer", type: "B", subMatch: ["A", "F"], interests: ["game", "tech"], category: "classic",
+        vocational: true, license: false,
+        name: "ITエンジニア", tags: ["文理不問", "高専・専門OK", "将来性大"],
+        short: "アプリ・Webサービス・AI・ゲームの裏側をプログラムで作り上げる仕事。",
+        work: "プログラミング言語を使ってシステムを設計・開発・テストします。IT企業だけでなくメーカー・金融・ゲーム会社などあらゆる業界で活躍します。",
+        reward: "自分が書いたコードで世界中の人が使うサービスが動く爽快感があり、働き方の自由度も高いです。",
+        hard: "技術の進化が速く学び続ける必要があり、エラー（バグ）の原因探しに何時間も向き合う根気がいります。",
+        routes: [
+          { name: "王道ルート", steps: ["普通科（理系・文系）", "大学（情報・工学部など）", "IT企業・企業システム部"] },
+          { name: "別ルート", steps: ["工業科・情報科", "高専・IT系専門学校", "開発の現場へ就職"] }
+        ],
+        qualMain: "基本情報技術者・応用情報技術者", qualStudent: "ITパスポート・情報処理技能検定・プログラミング検定", subjects: "情報・数学・英語"
+      },
+      {
+        id: "architect", type: "B", subMatch: ["C", "A"], interests: ["art", "tech"], category: "classic",
+        vocational: true, license: true,
+        name: "建築士", tags: ["理系中心", "国家資格", "工業高校OK"],
+        short: "家・学校・商業施設などをデザインし、安全で快適な建物を設計する仕事。",
+        work: "依頼主の希望を聞いて図面を引き、地震に耐える構造計算や工事現場のチェックまで建物づくりをトータルで担当します。",
+        reward: "自分が設計した建物が街の風景として何十年も残り、そこで暮らす人の笑顔を支えられます。",
+        hard: "法律や構造計算など覚えることが膨大で、デザインと予算・安全性のバランスに悩むことも多いです。",
+        routes: [
+          { name: "王道ルート", steps: ["普通科（理系）・工業科", "大学（工学部建築学科など）", "設計事務所・建設会社", "一級・二級建築士試験"] },
+          { name: "別ルート", steps: ["工業科（建築）", "建築系専門学校（2年）", "二級建築士試験", "建設会社"] }
+        ],
+        qualMain: "一級建築士・二級建築士（国家資格）", qualStudent: "数検・色彩検定・CAD利用技術者基礎", subjects: "数学・物理・美術・技術"
+      },
+      {
+        id: "chef", type: "B", subMatch: ["C", "E"], interests: ["food", "story"], category: "craft",
+        vocational: true, license: true,
+        name: "板前・料理人", tags: ["文理不問", "現場・職人", "高卒・専門OK"],
+        short: "旬の食材を見極め、確かな包丁さばきと味覚で人を楽しませる食の職人。",
+        work: "日本料理店・レストラン・ホテルなどで仕込みから調理・盛り付けまでを担当。腕を磨いて自分の店を持つこともできます。",
+        reward: "お客さんの「美味しい！」という笑顔を目の前で見られ、自分の腕一本で世界中どこでも活躍できます。",
+        hard: "立ち仕事で体力が必要。一人前になるまでの下積みや、衛生管理・原価計算の厳しさもあります。",
+        routes: [
+          { name: "王道ルート", steps: ["高校（学科不問・調理科）", "調理師専門学校（1〜2年）", "調理師免許取得", "料亭・レストラン・ホテル"] },
+          { name: "別ルート", steps: ["高校卒業", "飲食店・料亭で実務経験（2年以上）", "調理師試験", "一人前の料理人・独立"] }
+        ],
+        qualMain: "調理師免許（国家資格）・ふぐ調理師", qualStudent: "食生活アドバイザー・家庭料理技能検定", subjects: "家庭科・理科・美術"
+      },
+      {
+        id: "auto_mechanic", type: "B", subMatch: ["F", "A"], interests: ["tech"], category: "craft",
+        vocational: true, license: true,
+        name: "自動車整備士", tags: ["文理不問", "国家資格", "工業・専門OK"],
+        short: "車の点検・修理・カスタマイズを行い、安全なドライブを守るメカのプロ。",
+        work: "ディーラーや整備工場で、エンジン・ブレーキ・最新のEV/ハイブリッドシステムを専用機器と手の感覚で点検・修理します。",
+        reward: "不調だった車が自分の手で元気に走る瞬間が楽しく、最近は最新IT技術を搭載した車に触れる面白さもあります。",
+        hard: "夏暑く冬寒い工場での体力仕事であり、1つのミスが事故につながるため確実な作業が求められます。",
+        routes: [
+          { name: "王道ルート", steps: ["普通科・工業科", "自動車整備専門学校（2〜4年）", "国家整備士試験", "ディーラー・整備工場"] },
+          { name: "別ルート", steps: ["工業科（自動車科）", "実務経験を経て国家試験", "整備士・レースメカニック"] }
+        ],
+        qualMain: "自動車整備士（二級・一級／国家資格）", qualStudent: "危険物取扱者（乙種4類）・計算技術検定", subjects: "技術・物理・数学"
+      },
+      {
+        id: "aircraft_mechanic", type: "B", subMatch: ["F", "A"], interests: ["tech"], category: "craft",
+        vocational: true, license: true,
+        name: "航空整備士（飛行機整備士）", tags: ["理系中心", "国家資格", "空の安全"],
+        short: "ジャンボジェット機やヘリコプターを点検・整備し、空の安全を支える技術者。",
+        work: "空港の格納庫や駐機場で、フライト前後の機体点検やエンジン整備・電子機器のチェックをチームで行います。",
+        reward: "自分が整備した飛行機が無事に大空へ飛び立ち、何百人もの乗客を運ぶ姿を見送る誇りは格別です。",
+        hard: "深夜・早朝のシフト勤務があり、マニュアルはすべて英語。極めて高い正確性と集中力が求められます。",
+        routes: [
+          { name: "王道ルート", steps: ["普通科・工業科", "航空系専門学校（2〜3年）", "航空会社へ就職", "国家資格（一等・二等航空整備士）"] },
+          { name: "別ルート", steps: ["普通科（理系）", "高専・大学（航空宇宙・機械工学科）", "航空会社・整備会社"] }
+        ],
+        qualMain: "一等・二等航空整備士（国家資格）", qualStudent: "英検2級・数検・物理の基礎", subjects: "英語・物理・数学・技術"
+      },
+      {
+        id: "clinical_engineer", type: "B", subMatch: ["D", "A"], interests: ["tech", "nature"], category: "rare",
+        vocational: true, license: true,
+        name: "臨床工学技士", tags: ["理系中心", "国家資格", "医療×機械"],
+        short: "人工心肺や人工呼吸器など「命をつなぐ医療機器」を操る医療エンジニア。",
+        work: "手術室やICUで医師・看護師とチームを組み、高度な医療機器の操作や保守点検を担当します。",
+        reward: "機械や工学の得意を活かして、直接人の命を救う最前線に立てるやりがいがあります。",
+        hard: "緊急手術への対応や、絶対に止められない機器を扱うプレッシャーと向き合う仕事です。",
+        routes: [
+          { name: "王道ルート", steps: ["普通科（理系）", "大学（医療工学・保健医療学部）", "国家試験", "病院・医療機器メーカー"] },
+          { name: "別ルート", steps: ["普通科・工業科", "臨床工学技士専門学校（3年）", "国家試験", "病院"] }
+        ],
+        qualMain: "臨床工学技士（国家資格）", qualStudent: "数検・ITパスポート・物理/生物の基礎", subjects: "物理・数学・生物・情報"
+      },
+      {
+        id: "sound_engineer", type: "B", subMatch: ["C", "F"], interests: ["art", "game", "tech"], category: "rare",
+        vocational: true, license: false,
+        name: "音響エンジニア", tags: ["文理不問", "専門OK", "音楽・ライブ"],
+        short: "ライブ会場・レコーディング・放送の「最高の音」を機材で作り出す職人。",
+        work: "ミキサー卓やマイクを操り、アーティストの歌声や楽器が客席や音源で一番心地よく響くよう調整します。",
+        reward: "ライブ会場全体が自分の作った音で盛り上がる一体感は、音楽好きにとってたまらない瞬間です。",
+        hard: "重い機材の設営や深夜のリハーサル、本番一発勝負の緊張感など体力と集中力が必要です。",
+        routes: [
+          { name: "王道ルート", steps: ["普通科・工業科", "音響・映像系専門学校（2〜3年）", "スタジオ・ライブPA会社・放送局"] },
+          { name: "別ルート", steps: ["普通科", "大学（芸術・理工学部音響系）", "音響メーカー・制作会社"] }
+        ],
+        qualMain: "舞台機構調整技能士（国家資格）・サウンドレコーディング技術認定", qualStudent: "音楽の基礎・物理（波・音）・英検", subjects: "音楽・物理・技術"
+      },
+      {
+        id: "perfumer", type: "B", subMatch: ["C", "A"], interests: ["food", "art", "nature"], category: "rare",
+        vocational: false, license: false,
+        name: "調香師（パフューマー）", tags: ["理系中心", "化学×センス", "香りの職人"],
+        short: "香水だけでなく、お菓子・ジュース・シャンプーの「香り」を作る職人。",
+        work: "何百種類もの天然・合成香料を化学知識と嗅覚で組み合わせ、ヒット商品の印象を決める香りを開発します。",
+        reward: "自分が作った香りの飲み物やシャンプーが全国のお店に並び、多くの人を笑顔にできます。",
+        hard: "採用枠が非常に少なく、何百種類もの香りを記憶し続ける繊細な体調管理と地道な試作が必要です。",
+        routes: [{ name: "王道ルート", steps: ["普通科（理系）", "大学（化学・農学・薬学・食品系）", "香料メーカー・化粧品/食品メーカー"] }],
+        qualMain: "臭気判定士（国家資格）・香り環境アドバイザー", qualStudent: "アロマテラピー検定・危険物取扱者・化学の勉強", subjects: "化学・生物・家庭科・美術"
+      },
+      {
+        id: "prosthetist", type: "B", subMatch: ["D", "A"], interests: ["sport", "tech"], category: "rare",
+        vocational: true, license: true,
+        name: "義肢装具士（ぎしそうぐし）", tags: ["文理不問", "国家資格", "ものづくり×医療"],
+        short: "一人ひとりの体に合わせた義手・義足・装具を設計し製作する医療の職人。",
+        work: "ケガや病気の方、パラアスリートなどの体を採寸し、カーボンや樹脂を加工して歩く・つかむを支える装具を作ります。",
+        reward: "自分の作った義足で患者さんが再び歩き出せたときの感動は、何物にも代えがたい喜びです。",
+        hard: "ミリ単位のズレが痛みにつながるため、高い工作精度と患者さんの声を丁寧に聴く力が必要です。",
+        routes: [
+          { name: "王道ルート", steps: ["普通科・工業科", "大学（義肢装具学科・4年）", "国家試験", "義肢装具製作会社・病院"] },
+          { name: "別ルート", steps: ["普通科・工業科", "義肢装具士専門学校（3年）", "国家試験", "製作会社"] }
+        ],
+        qualMain: "義肢装具士（国家資格）", qualStudent: "技術・美術の工作実績・生物/物理の基礎", subjects: "技術・物理・生物・美術"
+      },
+
+      // --- C: 表現・クリエイティブタイプ（9職） ---
+      {
+        id: "designer", type: "C", subMatch: ["B", "E"], interests: ["art", "trend", "game"], category: "classic",
+        vocational: true, license: false,
+        name: "デザイナー（Web・グラフィック）", tags: ["文理不問", "美大・専門OK"],
+        short: "ポスター・商品パッケージ・Webサイトなどを視覚的に分かりやすく美しく作る仕事。",
+        work: "クライアントの目的を聞き取り、配色・文字・レイアウトを工夫して「伝わる・目を引くデザイン」を制作します。",
+        reward: "自分がデザインした商品やサイトが街中やスマホ画面に並び、人の心を動かす実感があります。",
+        hard: "自分の好みだけでなく「相手の要望に応える」必要があり、何度も修正を重ねる粘り強さがいります。",
+        routes: [
+          { name: "王道ルート", steps: ["普通科・美術科", "美術大学・デザイン系学部", "デザイン事務所・IT企業・メーカー"] },
+          { name: "別ルート", steps: ["普通科・総合学科", "デザイン系専門学校（2〜3年）", "制作会社・インハウスデザイナー"] }
+        ],
+        qualMain: "ウェブデザイン技能検定（国家資格）・Illustrator/Photoshop認定", qualStudent: "色彩検定3級〜2級・レタリング技能検定", subjects: "美術・情報・国語"
+      },
+      {
+        id: "video_creator", type: "C", subMatch: ["E", "B"], interests: ["game", "art", "trend"], category: "classic",
+        vocational: true, license: false,
+        name: "動画クリエイター・映像編集者", tags: ["文理不問", "専門・独学OK"],
+        short: "CM・MV・YouTube・映画など、映像と音で人の心を動かす表現のプロ。",
+        work: "企画・撮影・カット編集・テロップ・BGM・CG加工までを手がけ、見ている人を惹きつける映像作品を作ります。",
+        reward: "公開した動画にたくさんのコメントや反響が届き、自分の演出で人を笑わせたり感動させたりできます。",
+        hard: "数分の動画を作るのに何十時間も編集作業がかかることもあり、トレンドの変化も非常に速いです。",
+        routes: [{ name: "王道ルート", steps: ["普通科・総合学科", "映像系専門学校／大学（メディア・情報系）", "映像制作会社・広告会社・独立"] }],
+        qualMain: "CGクリエイター検定・映像音響処理技術者", qualStudent: "色彩検定・動画編集ソフトでの自主制作", subjects: "美術・情報・音楽・国語"
+      },
+      {
+        id: "hairstylist", type: "C", subMatch: ["D", "B"], interests: ["food", "art", "trend"], category: "craft",
+        vocational: true, license: true,
+        name: "美容師・ヘアメイク", tags: ["文理不問", "国家資格", "専門2年"],
+        short: "ヘアカットやカラー・メイクで人の魅力を引き出し、自信を届ける仕事。",
+        work: "美容室での施術のほか、ブライダル・テレビ・雑誌・舞台のヘアメイクアーティストとして活躍する道もあります。",
+        reward: "鏡を見たお客さんがパッと笑顔になる瞬間を毎日見られ、指名が増えるほど実力が認められます。",
+        hard: "立ち仕事で手荒れや体力面が大変。アシスタント時代は営業前後のカット練習を積み重ねる努力がいります。",
+        routes: [{ name: "王道ルート", steps: ["高校（学科不問）", "美容専門学校（昼間2年／通信3年）", "美容師国家試験", "美容室・ヘアメイク事務所"] }],
+        qualMain: "美容師免許（国家資格）・日本メイクアップ技術検定", qualStudent: "色彩検定・パーソナルカラー検定", subjects: "美術・家庭科・保健体育"
+      },
+      {
+        id: "editor", type: "C", subMatch: ["A", "E"], interests: ["story", "game", "trend"], category: "classic",
+        vocational: true, license: false,
+        name: "編集者・ライター", tags: ["文理不問", "漫画・本・Web"],
+        short: "漫画・小説・雑誌・Web記事の企画を立て、作家と一緒にヒット作を生む仕事。",
+        work: "漫画家や著者と打ち合わせをして構成を練り、取材・文章のチェック・スケジュール管理まで作品づくりを伴走します。",
+        reward: "自分が担当した漫画や記事が世の中で話題になり、多くの読者の人生に影響を与える感動があります。",
+        hard: "締め切り前の忙しさや、面白い企画を生み出し続けるプレッシャー、取材相手との細やかな気配りが必要です。",
+        routes: [{ name: "王道ルート", steps: ["普通科", "大学（文学・社会・メディアなど学部不問）／出版系専門", "出版社・Webメディア・制作会社"] }],
+        qualMain: "校正技能検定・ビジネス著作権検定", qualStudent: "漢検2級・文章読解・作成能力検定（文章検）", subjects: "国語・社会・英語"
+      },
+      {
+        id: "interior", type: "C", subMatch: ["D", "B"], interests: ["art", "food"], category: "rare",
+        vocational: true, license: false,
+        name: "インテリアコーディネーター", tags: ["文理不問", "専門・大学OK", "空間デザイン"],
+        short: "家具・照明・壁紙などをトータルに提案し、心地よい部屋やお店をつくる仕事。",
+        work: "住宅メーカーや家具ブランドで、住む人の暮らし方をヒアリングして図面や色使い・家具配置をコーディネートします。",
+        reward: "「この部屋にいると落ち着く！」と家族やお店の人の暮らしそのものを豊かにできます。",
+        hard: "センスだけでなく、建築基準や照明・予算計算など実用的な知識を幅広く覚える必要があります。",
+        routes: [{ name: "王道ルート", steps: ["普通科・美術科", "デザイン系専門学校／大学（住居・建築・デザイン系）", "住宅メーカー・インテリア企業"] }],
+        qualMain: "インテリアコーディネーター資格・カラーコーディネーター", qualStudent: "色彩検定3級〜2級・家庭科の住居分野", subjects: "美術・家庭科・数学"
+      },
+      {
+        id: "ux_designer", type: "C", subMatch: ["A", "D"], interests: ["game", "tech", "trend"], category: "rare",
+        vocational: false, license: false,
+        name: "UXデザイナー", tags: ["文理不問", "心理×デザイン", "IT注目職"],
+        short: "アプリやサービスを「使う人が迷わず心地よい体験」に設計するプロ。",
+        work: "ユーザーへのインタビューや行動観察から困りごとを見つけ、画面の流れやボタン配置・サービスの仕組みを設計します。",
+        reward: "「このアプリ使いやすい！」と何百万人もの毎日のストレスを減らせる、現代のIT企業で超人気の仕事です。",
+        hard: "見た目のカッコよさより「使いやすさの根拠」が問われるため、調査・分析とチーム調整に多くの時間を使います。",
+        routes: [{ name: "王道ルート", steps: ["普通科（文系・理系）", "大学（情報デザイン・人間科学・心理・デザイン学部）", "IT企業・メーカー"] }],
+        qualMain: "人間中心設計（HCD）専門家・ウェブデザイン技能検定", qualStudent: "ITパスポート・色彩検定・普段のアプリ観察", subjects: "情報・美術・国語・数学"
+      },
+      {
+        id: "game_planner", type: "C", subMatch: ["E", "A"], interests: ["game", "story"], category: "rare",
+        vocational: true, license: false,
+        name: "ゲームプランナー", tags: ["文理不問", "専門・大学OK", "ゲーム企画"],
+        short: "ゲームのルール・ストーリー・ステージ構成を設計する「面白さの設計士」。",
+        work: "企画書や仕様書を書き、プログラマーやデザイナーと連携しながら「どうすればプレイヤーが夢中になるか」を形にします。",
+        reward: "自分が考えたルールや物語に世界中のプレイヤーが熱狂してくれる、夢のある仕事です。",
+        hard: "遊ぶ側ではなく「作る側」は膨大な仕様書作成やバランス調整など、地道な論理作業が中心になります。",
+        routes: [{ name: "王道ルート", steps: ["普通科・総合学科", "ゲーム系専門学校／大学（学部不問・情報系）", "ゲーム制作会社"] }],
+        qualMain: "ITパスポート・Excel/データ分析スキル", qualStudent: "文章検・数検・自分でミニゲームやボードゲームを作る経験", subjects: "国語・数学・情報・英語"
+      },
+      {
+        id: "foley", type: "C", subMatch: ["B", "A"], interests: ["game", "art", "story"], category: "rare",
+        vocational: true, license: false,
+        name: "フォーリーアーティスト（効果音職人）", tags: ["文理不問", "専門OK", "映画・アニメの音"],
+        short: "映画やアニメの足音・雪を踏む音・剣の音などを身近な道具で作る音の表現者。",
+        work: "スタジオで映像を見ながら、野菜を折ったり靴で砂利を踏んだりして、シーンに命を吹き込むリアルな効果音を録音します。",
+        reward: "観る人の無意識にリアリティを届け、「映像が生きている！」と感じさせる隠れた魔術師のような仕事です。",
+        hard: "専門職のため求人が少なく、音響制作会社でアシスタントからコツコツ経験を積む根気がいります。",
+        routes: [{ name: "王道ルート", steps: ["普通科・総合学科", "音響・映像系専門学校（2〜3年）", "音響制作会社・ポストプロダクション"] }],
+        qualMain: "サウンドレコーディング技術認定", qualStudent: "音楽・日常の音を録音して遊ぶ自主制作", subjects: "音楽・物理・美術"
+      },
+      {
+        id: "food_coord", type: "C", subMatch: ["E", "B"], interests: ["food", "art", "trend"], category: "rare",
+        vocational: true, license: false,
+        name: "フードコーディネーター", tags: ["文理不問", "食×デザイン"],
+        short: "CM・雑誌の料理を最高に美味しそうに演出し、新メニュー開発も行う食のプロ。",
+        work: "撮影用の料理スタイリングや食器選び、カフェ・コンビニの新商品企画やレシピ開発まで「食の魅力」をプロデュースします。",
+        reward: "自分が手がけた料理写真や新メニューが話題になり、「食べてみたい！」を生み出すワクワク感があります。",
+        hard: "撮影現場は早朝から長時間に及ぶことも多く、料理技術・トレンド感覚・段取り力のすべてが求められます。",
+        routes: [{ name: "王道ルート", steps: ["普通科・家庭科系", "調理・栄養・フード系専門学校／大学（家政・栄養系）", "制作会社・食品メーカー・独立"] }],
+        qualMain: "フードコーディネーター資格・調理師/栄養士", qualStudent: "食生活アドバイザー・色彩検定・家庭料理技能検定", subjects: "家庭科・美術・理科"
+      },
+
+      // --- D: サポート・ケアタイプ（11職） ---
+      {
+        id: "teacher", type: "D", subMatch: ["E", "A"], interests: ["story", "sport", "trend"], category: "classic",
+        vocational: false, license: true,
+        name: "教師・塾講師", tags: ["文理不問", "教員免許", "教育"],
+        short: "学びの面白さを伝え、子どもたちの成長と将来の夢を一番近くで支える仕事。",
+        work: "学校の授業・部活・進路指導を行う教員や、個人塾・予備校で一人ひとりの理解に合わせて成績を伸ばす講師として活躍します。",
+        reward: "「わかった！」「合格できた！」と生徒の目が輝く瞬間に立ち会える、かけがえのないやりがいがあります。",
+        hard: "授業準備や保護者対応など仕事が多岐にわたり、一人ひとり違う生徒への向き合い方に悩むこともあります。",
+        routes: [
+          { name: "学校教員ルート", steps: ["普通科", "大学（教育学部／教職課程のある学部）", "教員採用試験", "小・中・高校"] },
+          { name: "塾講師ルート", steps: ["普通科", "大学（学部不問）", "塾・予備校へ就職／独立開業"] }
+        ],
+        qualMain: "教員免許状（国家資格）・特別支援学校教諭免許", qualStudent: "英検・漢検・数検（教えたい教科の検定）", subjects: "担当したい教科・国語・全教科"
+      },
+      {
+        id: "nurse", type: "D", subMatch: ["F", "B"], interests: ["nature", "trend"], category: "classic",
+        vocational: true, license: true,
+        name: "看護師", tags: ["文理不問", "国家資格", "専門・5年一貫OK"],
+        short: "患者さんの一番そばで体と心をケアし、回復を支える医療の要。",
+        work: "病院やクリニック・訪問看護などで、点滴やバイタルチェックなどの医療処置と、患者さん・家族の不安に寄り添うケアを行います。",
+        reward: "人の弱っているときに最も頼りにされ、回復していく姿を間近で見守れる誇りある国家資格です。",
+        hard: "夜勤を含むシフト勤務や立ち仕事で体力が必要。命の現場ならではの精神的なタフさも求められます。",
+        routes: [
+          { name: "大学ルート", steps: ["普通科", "大学（看護学部・4年）", "看護師国家試験", "病院・クリニック"] },
+          { name: "専門・5年一貫ルート", steps: ["普通科・高校看護科", "看護専門学校（3年）または5年一貫校", "国家試験", "病院"] }
+        ],
+        qualMain: "看護師免許（国家資格）・保健師/助産師", qualStudent: "漢検・英検・生物の基礎", subjects: "生物・国語・英語・保健体育"
+      },
+      {
+        id: "ca", type: "D", subMatch: ["E", "F"], interests: ["story", "tech", "trend"], category: "classic",
+        vocational: true, license: false,
+        name: "キャビンアテンダント（CA）", tags: ["文理不問", "語学＆保安", "空の接客"],
+        short: "飛行機の客室で乗客の安全を守り、快適な空の旅を提供するプロ。",
+        work: "機内サービスだけでなく、非常時の脱出誘導や急病人の応急処置など「保安要員」としての重要な役割を担います。",
+        reward: "国内外のさまざまな土地へ飛び、世界中の乗客から感謝される華やかさとプロ意識が魅力です。",
+        hard: "不規則なフライトや時差、重いカートを動かす体力仕事。厳しい安全訓練を毎年クリアし続ける必要があります。",
+        routes: [{ name: "王道ルート", steps: ["普通科・国際系", "大学・短大・エアライン系専門学校（学部不問）", "航空会社採用試験", "訓練・乗務"] }],
+        qualMain: "TOEIC（600点以上目安）・サービス接遇検定", qualStudent: "英検2級〜準1級・秘書検定3級", subjects: "英語・国語・地理"
+      },
+      {
+        id: "sport_trainer", type: "D", subMatch: ["B", "E"], interests: ["sport"], category: "craft",
+        vocational: true, license: false,
+        name: "アスレティックトレーナー・インストラクター", tags: ["文理不問", "専門・大学OK", "プロスポーツ支援"],
+        short: "プロ選手や地域の人のケガ予防・体力づくり・復帰を体づくりのプロとして支える仕事。",
+        work: "プロチームやジムに所属し、テーピング・試合中の応急処置・トレーニングメニュー作成・コンディショニングを担当します。",
+        reward: "選手のベストパフォーマンスやケガからの復帰を一番近くで支え、勝利の喜びを分かち合えます。",
+        hard: "プロチームの専属枠は競争が激しく、柔道整復師や理学療法士など医療資格と掛け合わせる人が多いです。",
+        routes: [
+          { name: "大学ルート", steps: ["普通科", "大学（体育・スポーツ科学部）", "JSPO公認AT等の資格取得", "プロチーム・ジム"] },
+          { name: "専門ルート", steps: ["高校（学科不問）", "スポーツ系専門学校（2〜3年）", "トレーナー資格", "フィットネス・チーム"] }
+        ],
+        qualMain: "JSPO公認アスレティックトレーナー（AT）・柔道整復師", qualStudent: "生物（人体の仕組み）・部活でのケア経験・英検", subjects: "保健体育・生物・英語"
+      },
+      {
+        id: "pt", type: "D", subMatch: ["B", "A"], interests: ["sport", "nature"], category: "rare",
+        vocational: true, license: true,
+        name: "理学療法士（PT）", tags: ["文理不問", "国家資格", "体のリハビリ"],
+        short: "立つ・歩く・走るなど「体の基本的な動き」をリハビリで回復させる専門家。",
+        work: "ケガや病気・高齢で体が動かしにくくなった人に対し、運動療法やマッサージ・電気治療で機能回復をサポートします。スポーツ分野でも活躍します。",
+        reward: "歩けなかった患者さんが自分の足で歩けるようになる瞬間に立ち会える、目に見える達成感があります。",
+        hard: "患者さんを支える体力が必要で、一人ひとりの症状に合わせて粘り強くリハビリを続ける工夫がいります。",
+        routes: [
+          { name: "大学ルート", steps: ["普通科", "大学（理学療法・保健医療系・4年）", "国家試験", "病院・スポーツクリニック"] },
+          { name: "専門ルート", steps: ["普通科", "理学療法士専門学校（3〜4年）", "国家試験", "病院・施設"] }
+        ],
+        qualMain: "理学療法士（国家資格）", qualStudent: "生物・保健体育・漢検", subjects: "生物・保健体育・国語"
+      },
+      {
+        id: "ot", type: "D", subMatch: ["C", "B"], interests: ["art", "food", "nature"], category: "rare",
+        vocational: true, license: true,
+        name: "作業療法士（OT）", tags: ["文理不問", "国家資格", "生活と心のリハビリ"],
+        short: "食事・着替え・料理・趣味など「その人らしい毎日の生活」を取り戻すリハビリ職。",
+        work: "体の機能だけでなく心のケアも含め、工作・料理・日常動作の練習を通して、患者さんが自分らしく暮らせるよう支えます。",
+        reward: "「また趣味の絵が描けた！」「自分でご飯が作れた！」と、その人の人生の楽しみを取り戻せる温かな仕事です。",
+        hard: "正解が1つではなく、患者さんごとの生活環境や気持ちに合わせて柔軟にプログラムを工夫する力がいります。",
+        routes: [
+          { name: "大学ルート", steps: ["普通科", "大学（作業療法・リハビリ系・4年）", "国家試験", "病院・福祉・児童施設"] },
+          { name: "専門ルート", steps: ["普通科", "作業療法士専門学校（3〜4年）", "国家試験", "病院・施設"] }
+        ],
+        qualMain: "作業療法士（国家資格）", qualStudent: "生物・家庭科・美術・国語", subjects: "生物・国語・美術・家庭科"
+      },
+      {
+        id: "st", type: "D", subMatch: ["A", "F"], interests: ["story", "food"], category: "rare",
+        vocational: true, license: true,
+        name: "言語聴覚士（ST）", tags: ["文理不問", "国家資格", "言葉・聞こえ・食べる"],
+        short: "話す・聞く・飲み込む（食べる）ことに困難がある人を支える専門職。",
+        work: "病気の後遺症で言葉が出にくい大人や、発音・ことばの発達がゆっくりな子ども、飲み込みが難しい高齢者のリハビリを行います。",
+        reward: "「久しぶりに家族と会話できた」「口から美味しく食べられた」という大きな喜びに立ち会えます。",
+        hard: "まだ人手が不足している専門職で、医学・心理学・言語学まで幅広い知識を丁寧に学ぶ必要があります。",
+        routes: [
+          { name: "大学ルート", steps: ["普通科", "大学（言語聴覚・保健医療系・4年）", "国家試験", "病院・療育施設"] },
+          { name: "専門ルート", steps: ["普通科", "言語聴覚士専門学校（3〜4年）", "国家試験", "病院・施設"] }
+        ],
+        qualMain: "言語聴覚士（国家資格）", qualStudent: "漢検・生物・国語の基礎", subjects: "国語・生物・英語"
+      },
+      {
+        id: "psychologist", type: "D", subMatch: ["A", "F"], interests: ["story", "trend"], category: "rare",
+        vocational: false, license: true,
+        name: "公認心理師・臨床心理士", tags: ["文理不問", "国家資格", "大学院必須"],
+        short: "心の悩みやストレスを抱える人に寄り添い、心理学の専門知識で支えるカウンセラー。",
+        work: "学校のスクールカウンセラー、病院、企業の相談室などでカウンセリングや心理検査を行い、その人が自分の力で立ち直るのを助けます。",
+        reward: "誰にも言えなかった苦しみを安心して話してもらい、少しずつ笑顔を取り戻していく過程を支えられます。",
+        hard: "原則として大学院（計6年）まで進む必要があり、相手の重い悩みを受け止めつつ自分の心も保つプロ意識がいります。",
+        routes: [{ name: "王道ルート", steps: ["普通科", "大学（心理・人間科学部など・4年）", "大学院（2年）", "国家試験・資格試験", "学校・病院・企業"] }],
+        qualMain: "公認心理師（国家資格）・臨床心理士", qualStudent: "漢検・英検・心理学の入門書を読む", subjects: "国語・英語・数学（統計）・社会"
+      },
+      {
+        id: "vet_nurse", type: "D", subMatch: ["B", "F"], interests: ["nature"], category: "rare",
+        vocational: true, license: true,
+        name: "愛玩動物看護師", tags: ["文理不問", "国家資格", "専門・大学OK"],
+        short: "動物病院で獣医師を支え、犬や猫などペットの命と飼い主の心をケアする仕事。",
+        work: "診察時の保定・採血や検査のサポート・入院動物の看護・飼い主へのしつけや食事のアドバイスを行います。",
+        reward: "言葉を話せない動物たちの小さな変化に気づき、元気になって退院する姿を見送る喜びは格別です。",
+        hard: "動物が好きという気持ちだけでなく、命の別れや緊急対応に向き合う強さ、飼い主への丁寧な対応力が必要です。",
+        routes: [
+          { name: "専門ルート", steps: ["高校（学科不問）", "指定の動物看護系専門学校（3年）", "国家試験", "動物病院・保護施設"] },
+          { name: "大学ルート", steps: ["普通科", "大学（動物看護系学部・4年）", "国家試験", "動物病院・ペット関連企業"] }
+        ],
+        qualMain: "愛玩動物看護師（国家資格）", qualStudent: "生物の基礎・愛玩動物飼養管理士（高校生から受験可）", subjects: "生物・化学・国語"
+      },
+      {
+        id: "ssw", type: "D", subMatch: ["E", "F"], interests: ["trend", "story"], category: "rare",
+        vocational: false, license: true,
+        name: "スクールソーシャルワーカー", tags: ["文理不問", "福祉の国家資格", "学校と地域をつなぐ"],
+        short: "不登校・家庭環境・いじめなどの悩みを抱える子どもと、地域や福祉制度をつなぐ伴走者。",
+        work: "先生やカウンセラーと連携しながら、家庭訪問や行政・支援機関との調整を行い、子どもが安心して暮らせる環境を整えます。",
+        reward: "子どもや家庭が孤立せず、社会全体のサポートにつながって笑顔を取り戻せたときに大きな意義を感じます。",
+        hard: "複雑な家庭事情や制度の壁に向き合うことも多く、冷静な判断力と粘り強い調整力が求められます。",
+        routes: [{ name: "王道ルート", steps: ["普通科", "大学（社会福祉・人間科学部など）", "社会福祉士・精神保健福祉士（国家資格）", "教育委員会・学校"] }],
+        qualMain: "社会福祉士・精神保健福祉士（国家資格）", qualStudent: "社会（公民・現代社会）・国語・ボランティア経験", subjects: "社会（公民）・国語・英語"
+      },
+      {
+        id: "customer_success", type: "D", subMatch: ["E", "A"], interests: ["tech", "trend"], category: "rare",
+        vocational: false, license: false,
+        name: "カスタマーサクセス", tags: ["文理不問", "IT企業人気職", "顧客の伴走者"],
+        short: "ITサービスを導入した企業やお店が「ちゃんと成果を出せるように」伴走して支える仕事。",
+        work: "困ったときの問い合わせ対応だけでなく、「こう使うともっと便利ですよ」と先回りして提案・レクチャーを行います。",
+        reward: "「おかげで仕事が楽になった！」と感謝され、文系・IT未経験からでも活躍しやすい成長職種です。",
+        hard: "お客さんの課題を聞き出す力と、社内のエンジニアへ改善要望を伝える橋渡し役の両方が求められます。",
+        routes: [{ name: "王道ルート", steps: ["普通科・商業科", "大学（学部不問：商学・社会・文学など）", "IT・SaaS企業へ就職"] }],
+        qualMain: "ITパスポート・MOS（Excel/PowerPoint）", qualStudent: "ITパスポート・英検・文章検", subjects: "国語・情報・英語・社会"
+      },
+
+      // --- E: リーダー・挑戦タイプ（9職） ---
+      {
+        id: "pilot", type: "E", subMatch: ["F", "B"], interests: ["tech"], category: "classic",
+        vocational: false, license: true,
+        name: "パイロット（航空機操縦士）", tags: ["文理不問", "国家資格", "大空の指揮官"],
+        short: "数百人の乗客と機体を預かり、世界中の空を安全に運航するコックピットのリーダー。",
+        work: "天候・燃料・飛行ルートを綿密に確認し、副操縦士や管制官と英語で連携しながら離着陸とフライトを指揮します。",
+        reward: "雲の上の絶景を職場に、世界中の人と街をつなぐ誇りと高収入・高い社会的信頼が魅力です。",
+        hard: "厳しい身体検査・英語力・学科試験をクリアし続ける必要があり、常に冷静な決断力が求められます。",
+        routes: [
+          { name: "自社養成ルート", steps: ["普通科（文理不問）", "大学（学部不問）", "航空会社の自社養成採用", "訓練・国家資格取得"] },
+          { name: "航空大・私立大ルート", steps: ["普通科", "大学（操縦学科）または航空大学校", "国家資格取得", "航空会社"] }
+        ],
+        qualMain: "事業用操縦士・定期運送用操縦士（国家資格）・航空英語証明", qualStudent: "英検2級〜準1級・数検・物理の基礎", subjects: "英語・数学・物理・地理"
+      },
+      {
+        id: "marketing", type: "E", subMatch: ["A", "C"], interests: ["trend", "food", "game"], category: "classic",
+        vocational: false, license: false,
+        name: "企画・マーケティング職", tags: ["文理不問", "ヒットの仕掛け人"],
+        short: "「次に何が流行るか」を読み解き、新商品やヒットの仕組みを仕掛ける仕事。",
+        work: "市場調査やSNSのトレンド分析をもとに、商品のコンセプト・価格・広告戦略を立て、開発や営業チームを動かします。",
+        reward: "自分が考えた新商品やキャンペーンが世の中でバズり、たくさんの人が手に取る瞬間は最高です。",
+        hard: "売れるかどうかの正解はなく、数字でシビアに結果が出るため、仮説と検証をくり返す粘り強さが必要です。",
+        routes: [{ name: "王道ルート", steps: ["普通科・商業科", "大学（商学・経営・経済・社会学部など）", "メーカー・広告代理店・IT企業"] }],
+        qualMain: "マーケティング・ビジネス実務検定・統計検定", qualStudent: "日商簿記3級・ITパスポート・英検", subjects: "社会（公民）・数学・国語・英語"
+      },
+      {
+        id: "entrepreneur", type: "E", subMatch: ["C", "A"], interests: ["trend", "tech", "food"], category: "classic",
+        vocational: true, license: false,
+        name: "起業家・ビジネスリーダー", tags: ["文理不問", "学歴不問", "自分で会社をつくる"],
+        short: "世の中の困りごとや「あったらいいな」を形にし、自分の会社や事業を立ち上げる挑戦者。",
+        work: "新しいサービスの企画、仲間集め、資金調達、営業まであらゆる判断を自ら下して事業を成長させます。",
+        reward: "自分のアイデアと行動力で世の中を直接変えることができ、年齢に関係なく大きな夢を追えます。",
+        hard: "収入の保証がなくすべての責任を自分が負うため、失敗からすぐ立ち直るタフさと誠実さが必要です。",
+        routes: [
+          { name: "王道ルート", steps: ["高校（学科不問）", "大学（経営・経済・情報など）", "企業で実務経験", "独立・起業"] },
+          { name: "別ルート", steps: ["高校・大学在学中", "スモールビジネスや学生起業に挑戦", "事業拡大"] }
+        ],
+        qualMain: "日商簿記・中小企業診断士（必須ではないが強力な武器）", qualStudent: "日商簿記3級・ITパスポート・ビジネスコンテスト挑戦", subjects: "社会（公民）・数学・英語・情報"
+      },
+      {
+        id: "firefighter", type: "E", subMatch: ["D", "B"], interests: ["sport", "tech"], category: "craft",
+        vocational: true, license: true,
+        name: "消防士・救急救命士", tags: ["文理不問", "公務員試験", "高卒・大卒OK"],
+        short: "火災現場での消火や救助、救急車での応急処置で地域住民の命を守るヒーロー。",
+        work: "24時間交替制で待機し、出動指令があれば数分で現場へ急行。普段は体力訓練・設備点検・地域の防災指導を行います。",
+        reward: "危険な現場から人の命を救い出し、地域の人から絶大な信頼と感謝を寄せられる仕事です。",
+        hard: "厳しい体力訓練や危険と隣り合わせの現場、夜間の緊急出動など心身ともに強いタフさが必要です。",
+        routes: [
+          { name: "高卒・専門ルート", steps: ["高校（学科不問）", "消防官採用試験（高卒程度）または救急救命士専門学校", "消防学校", "消防署配属"] },
+          { name: "大卒ルート", steps: ["普通科", "大学（学部不問）", "消防官採用試験（大卒程度）", "消防学校・配属"] }
+        ],
+        qualMain: "消防官採用試験・救急救命士（国家資格）・危険物取扱者", qualStudent: "危険物取扱者（乙種4類）・部活での体力づくり・漢検", subjects: "保健体育・理科・社会・国語"
+      },
+      {
+        id: "buyer", type: "E", subMatch: ["C", "F"], interests: ["food", "trend", "art"], category: "craft",
+        vocational: true, license: false,
+        name: "バイヤー（小売・仕入れのプロ）", tags: ["文理不問", "高卒・専門・大卒", "お店の裏側"],
+        short: "スーパー・百貨店・セレクトショップに並べる「売れる商品」を世界中から見つけ仕入れるプロ。",
+        work: "展示会や産地へ足を運び、流行と原価を見極めてメーカーと価格交渉を行い、お店の棚づくりをプロデュースします。",
+        reward: "自分が目利きして仕入れた商品が大ヒットしてお店がにぎわう瞬間は、商売の醍醐味そのものです。",
+        hard: "売れ残れば赤字になる責任があり、まずは店舗での販売経験をしっかり積んでから選ばれるポジションです。",
+        routes: [
+          { name: "王道ルート", steps: ["普通科・商業科", "大学（商学・経営・経済など）／ファッション・流通系専門", "小売企業で店舗経験", "本部バイヤーへ"] },
+          { name: "高卒キャリアアップ", steps: ["商業科・普通科", "小売・アパレル企業へ就職", "販売実績・店長経験", "バイヤーへ昇格"] }
+        ],
+        qualMain: "リテールマーケティング（販売士）検定・日商簿記", qualStudent: "リテールマーケティング（販売士）3級・日商簿記3級・英検", subjects: "社会（公民）・数学・英語・家庭科"
+      },
+      {
+        id: "event_producer", type: "E", subMatch: ["C", "F"], interests: ["art", "game", "trend"], category: "rare",
+        vocational: true, license: false,
+        name: "イベントプロデューサー", tags: ["文理不問", "専門・大学OK", "非日常をつくる"],
+        short: "音楽フェス・アニメ展示会・スポーツ大会などの大規模イベントをゼロから仕切る仕事。",
+        work: "企画立案・スポンサー集め・会場手配・出演者交渉・当日の運営統括まで、多くのスタッフを束ねて感動の場を作ります。",
+        reward: "何千人・何万人もの観客が熱狂する光景をステージ裏から見守る達成感は忘れられません。",
+        hard: "本番前の忙しさや天候トラブルなど想定外の連続。臨機応変な対応力と体力が必要です。",
+        routes: [{ name: "王道ルート", steps: ["普通科・総合学科", "大学（学部不問・メディア・観光系）／イベント系専門", "イベント制作会社・広告代理店"] }],
+        qualMain: "イベント業務管理士・普通自動車免許", qualStudent: "英検・学校行事の実行委員経験", subjects: "国語・社会・英語・美術"
+      },
+      {
+        id: "pr", type: "E", subMatch: ["C", "D"], interests: ["trend", "story"], category: "rare",
+        vocational: false, license: false,
+        name: "広報・PR", tags: ["文理不問", "発信力のプロ"],
+        short: "企業や商品の魅力をテレビ・新聞・SNSを通じて世の中に伝え、ファンを増やす仕事。",
+        work: "新商品のプレスリリース作成、メディア取材の対応、公式SNSの企画運営など「会社の顔」として情報を発信します。",
+        reward: "自分が仕掛けた企画がニュースやSNSで大きな話題になり、会社のブランド価値を高められます。",
+        hard: "炎上や不祥事の際の危機管理も担うため、言葉選びの慎重さと社会常識が厳しく問われます。",
+        routes: [{ name: "王道ルート", steps: ["普通科・国際系", "大学（社会・メディア・法・国際系など）", "一般企業（営業等を経て広報部）・PR会社"] }],
+        qualMain: "PRプランナー資格・TOEIC", qualStudent: "文章検・英検2級・漢検2級", subjects: "国語・英語・社会"
+      },
+      {
+        id: "tourism_producer", type: "E", subMatch: ["C", "D"], interests: ["story", "food", "nature"], category: "rare",
+        vocational: true, license: false,
+        name: "観光・まちづくりプロデューサー", tags: ["文理不問", "地域創生", "旅行・グルメ"],
+        short: "地域の隠れた名物・歴史・自然を掘り起こし、観光客を呼び込んで街を元気にする仕事。",
+        work: "自治体や観光協会・旅行会社で、体験ツアーの企画・ご当地グルメ開発・インバウンド向けのSNS発信などを手がけます。",
+        reward: "「この街に来てよかった！」と国内外の人に喜ばれ、地元の人たちの誇りを取り戻せます。",
+        hard: "地元の商店や自治体など立場が違う人たちと丁寧に話し合い、合意をつくる調整力が必要です。",
+        routes: [{ name: "王道ルート", steps: ["普通科・商業科", "大学（観光・地域創生・経済系）／観光系専門", "観光協会・自治体・旅行会社・まちづくり会社"] }],
+        qualMain: "旅行業務取扱管理者（国家資格）・通訳案内士", qualStudent: "世界遺産検定・英検2級・地理の勉強", subjects: "地理・歴史・英語・社会（公民）"
+      },
+      {
+        id: "esports_mgr", type: "E", subMatch: ["F", "D"], interests: ["game", "trend"], category: "rare",
+        vocational: true, license: false,
+        name: "eスポーツチームマネージャー", tags: ["文理不問", "専門・大学OK", "プロゲーム裏方"],
+        short: "プロゲーマーが試合に集中できるよう、スケジュール・大会・スポンサー交渉を支える裏方リーダー。",
+        work: "国内外の大会エントリー、練習環境の整備、選手のメンタルケア、企業スポンサーとの連絡やファン向けSNS運営まで担当します。",
+        reward: "プレイヤーとしてプロにならなくても、大好きなeスポーツの世界大会の舞台をチームの一員として戦えます。",
+        hard: "海外チームとのやり取りで英語力が必要になることも多く、まだ新しい業界のため自ら仕事を切り拓く力が要ります。",
+        routes: [{ name: "王道ルート", steps: ["普通科・総合学科", "大学（経営・情報・語学系）／eスポーツ系専門学校", "プロチーム運営会社・イベント会社"] }],
+        qualMain: "TOEIC・ITパスポート・ビジネス実務マナー", qualStudent: "英検2級・ITパスポート・ゲーム大会の運営ボランティア", subjects: "英語・情報・国語・社会"
+      },
+
+      // --- F: 整理・実務タイプ（9職） ---
+      {
+        id: "civil_servant", type: "F", subMatch: ["D", "A"], interests: ["story", "trend"], category: "classic",
+        vocational: true, license: true,
+        name: "公務員（市役所・県庁など）", tags: ["文理不問", "公務員試験", "高卒・大卒OK"],
+        short: "福祉・防災・教育・街づくりなど、地域住民の暮らしを幅広く支える安定した仕事。",
+        work: "市役所や県庁・国の機関で、窓口対応や予算管理、子育て支援・防災計画・地域イベントの企画運営など数年ごとに様々な部署を経験します。",
+        reward: "営利ではなく「住民の幸せ」を目的に働け、ワークライフバランスと安定性が高いのが魅力です。",
+        hard: "公務員試験に向けた幅広い教養・専門の勉強が必要で、ルールや手続きを厳格に守る丁寧さが求められます。",
+        routes: [
+          { name: "大卒ルート", steps: ["普通科", "大学（法学・経済・社会学部など）", "公務員試験（大卒程度）", "市役所・県庁・官公庁"] },
+          { name: "高卒・専門ルート", steps: ["普通科・商業科", "公務員試験（高卒程度）または公務員専門学校", "自治体へ入庁"] }
+        ],
+        qualMain: "地方公務員・国家公務員採用試験", qualStudent: "漢検・英検・日商簿記3級・社会（公民）の基礎", subjects: "社会（公民・地理・歴史）・国語・数学・英語"
+      },
+      {
+        id: "accountant", type: "F", subMatch: ["A", "E"], interests: ["trend", "tech"], category: "classic",
+        vocational: true, license: true,
+        name: "公認会計士・税理士", tags: ["文理不問", "国家資格", "お金の最高峰"],
+        short: "企業のお金の流れをチェックし、経営の健全さや税金の計算を守るお金のプロ。",
+        work: "公認会計士は大企業の決算書にウソがないか監査し、税理士は会社や個人の税金計算・節税・経営相談をサポートします。",
+        reward: "企業の経営者から最も信頼される相談相手になり、難関資格ならではの独立性や高収入も目指せます。",
+        hard: "どちらも日本屈指の難関国家資格。コツコツと長期間にわたって計算と法律を学び続ける努力が必要です。",
+        routes: [
+          { name: "王道ルート", steps: ["普通科・商業科", "大学（商学・経済・経営学部）＋資格スクール", "国家試験", "監査法人・税理士事務所"] },
+          { name: "商業高校・専門ルート", steps: ["商業科（簿記取得）", "会計系専門学校", "国家試験・会計事務所"] }
+        ],
+        qualMain: "公認会計士・税理士（国家資格）・日商簿記1級", qualStudent: "日商簿記3級〜2級（中高生から受験可能！）", subjects: "数学・社会（公民）・国語"
+      },
+      {
+        id: "police", type: "F", subMatch: ["E", "D"], interests: ["sport", "story"], category: "craft",
+        vocational: true, license: true,
+        name: "警察官", tags: ["文理不問", "公務員試験", "高卒・大卒OK"],
+        short: "地域のパトロールや交通指導、事件の捜査でみんなの安全な毎日を守る仕事。",
+        work: "交番勤務からスタートし、適正に応じて刑事（捜査）・交通（白バイ）・サイバー犯罪対策・生活安全など幅広い分野へ進みます。",
+        reward: "困っている人を直接助け、街の平和と正義を守る強い使命感と誇りを感じられます。",
+        hard: "警察学校での厳しい全寮制訓練があり、交替勤務や危険な現場に冷静に立ち向かう責任感がいります。",
+        routes: [
+          { name: "高卒ルート", steps: ["高校（学科不問）", "警察官採用試験（高卒程度）", "警察学校（10か月）", "交番勤務"] },
+          { name: "大卒ルート", steps: ["普通科", "大学（法学など学部不問）", "警察官採用試験（大卒程度）", "警察学校（6か月）・配属"] }
+        ],
+        qualMain: "都道府県警察官採用試験・柔道/剣道（加点対象あり）", qualStudent: "漢検・英検・ITパスポート（サイバー捜査に有利）", subjects: "社会・国語・保健体育・情報"
+      },
+      {
+        id: "ship_officer", type: "F", subMatch: ["B", "E"], interests: ["tech", "nature"], category: "rare",
+        vocational: true, license: true,
+        name: "航海士・機関士（船舶の運航プロ）", tags: ["理系中心", "国家資格", "商船高専あり"],
+        short: "巨大なコンテナ船やフェリー・客船を操縦・管理し、世界の海をつなぐ仕事。",
+        work: "航海士は船橋（ブリッジ）で進路や天候を判断して操船し、機関士は船の心臓部である巨大エンジンや発電設備を管理します。",
+        reward: "日本の貿易の99%を支えるスケール感があり、数か月乗船したあとに1〜2か月の長期休暇が取れるのも魅力です。",
+        hard: "長期間、家族と離れて海上で共同生活をするため、協調性と体調管理、海の上で判断する冷静さが必要です。",
+        routes: [
+          { name: "商船高専ルート", steps: ["中学卒業", "商船高専（5年半・乗船実習含む）", "海技士国家試験", "海運会社"] },
+          { name: "大学・水産高校ルート", steps: ["普通科・水産/海洋高校", "大学（海洋・海事科学系）", "海技士国家試験", "海運会社"] }
+        ],
+        qualMain: "海技士（航海・機関／国家資格）", qualStudent: "英検2級・数検・物理/地理の基礎", subjects: "英語・数学・物理・地理"
+      },
+      {
+        id: "train_driver", type: "F", subMatch: ["B", "D"], interests: ["tech"], category: "craft",
+        vocational: true, license: true,
+        name: "鉄道運転士・運行管理", tags: ["文理不問", "国家資格", "高卒・専門・大卒"],
+        short: "電車を秒単位の正確さで安全に運転し、毎日の通勤・通学を支える交通のプロ。",
+        work: "鉄道会社に入社後、駅員・車掌の経験を積んで国家免許を取得し運転士になります。ダイヤ全体を見守る司令室（運行管理）の道もあります。",
+        reward: "何千人もの乗客を時間通り安全に目的地へ届け、子どもたちからも憧れられるやりがいのある仕事です。",
+        hard: "早朝・深夜の泊まり勤務があり、指差し確認など1つの見落としも許されない高い集中力が毎日求められます。",
+        routes: [
+          { name: "高卒・専門ルート", steps: ["高校（学科不問）／鉄道系専門学校", "鉄道会社へ就職（駅員・車掌）", "社内養成・動力車操縦者運転免許", "運転士"] },
+          { name: "大卒ルート", steps: ["普通科", "大学（学部不問）", "鉄道会社へ就職", "駅・車掌・運転士・運行管理"] }
+        ],
+        qualMain: "動力車操縦者運転免許（国家資格）", qualStudent: "英検（外国人観光客対応）・サービス接遇検定", subjects: "数学・地理・英語・国語"
+      },
+      {
+        id: "qa_engineer", type: "F", subMatch: ["A", "B"], interests: ["game", "tech", "food"], category: "rare",
+        vocational: true, license: false,
+        name: "品質管理・QAエンジニア", tags: ["理系・情報系中心", "高専・工業OK", "不具合を見つける"],
+        short: "ゲーム・アプリ・自動車・食品などの欠陥やバグを発売前に見つけ出す品質の守護神。",
+        work: "あらゆる使い方を想定したテスト計画を立て、不具合の原因を分析して開発チームに改善を求め、安全な商品だけを出荷します。",
+        reward: "「細かい違和感に気づく力」が最強の武器になり、ゲーム業界から自動車・食品メーカーまで引っ張りだこです。",
+        hard: "同じ操作を何パターンも検証する地道さが必要で、開発者に問題点を角を立てずに伝える丁寧さも求められます。",
+        routes: [
+          { name: "王道ルート", steps: ["普通科（理系）・工業科", "大学（工学部・情報・理学部）", "メーカー・IT/ゲーム企業"] },
+          { name: "別ルート", steps: ["工業科・情報科", "高専・IT専門学校", "品質保証専門会社・メーカー"] }
+        ],
+        qualMain: "JSTQB認定テスト技術者・QC検定（品質管理検定）", qualStudent: "ITパスポート・QC検定4級〜3級", subjects: "情報・数学・理科・国語"
+      },
+      {
+        id: "pm", type: "F", subMatch: ["E", "D"], interests: ["game", "tech", "trend"], category: "rare",
+        vocational: false, license: false,
+        name: "プロジェクトマネージャー", tags: ["文理不問", "チームの司令塔"],
+        short: "IT開発・建築・ゲーム制作などの予算・納期・人員を管理し、プロジェクトを成功へ導く指揮官。",
+        work: "全体のスケジュール表を作り、進み具合の遅れやトラブルを早めに察知して、エンジニアやデザイナーと協力し解決します。",
+        reward: "一人では作れない大きなシステムや商品をチーム全員で完成させた瞬間、最高の達成感が味わえます。",
+        hard: "技術・お金・人間関係のすべてに目を配る必要があり、まずは現場スタッフとして経験を積んでから目指す仕事です。",
+        routes: [{ name: "王道ルート", steps: ["普通科・商業科", "大学（情報・経営・工学部など）", "IT・メーカー・建設で現場経験", "プロジェクトマネージャー"] }],
+        qualMain: "プロジェクトマネージャ試験（国家資格）・PMP", qualStudent: "ITパスポート・日商簿記3級・英検", subjects: "数学・情報・国語・社会"
+      },
+      {
+        id: "atc", type: "F", subMatch: ["A", "E"], interests: ["tech"], category: "rare",
+        vocational: false, license: true,
+        name: "航空管制官", tags: ["文理不問", "国家公務員", "英語が武器"],
+        short: "空港の管制塔からレーダーを見て、パイロットに離着陸の指示を出す「空の交通整理のプロ」。",
+        work: "空を飛ぶ何十機もの飛行機の高度・速度・間隔をリアルタイムで把握し、英語の無線で的確に指示を出して衝突を防ぎます。",
+        reward: "空港のシンボルである管制塔で、日本の空の安全を秒単位で守るカッコよさと高い専門性が魅力です。",
+        hard: "採用試験の倍率が高く、瞬時に空間と距離を判断する力と高度な英語リスニング・スピーキング力が必要です。",
+        routes: [{ name: "王道ルート", steps: ["普通科（文理不問）", "大学（学部不問）", "航空管制官採用試験（国家公務員）", "航空保安大学校で研修", "全国の空港へ配属"] }],
+        qualMain: "航空管制官採用試験（国家公務員）", qualStudent: "英検2級〜準1級・数検・地理の基礎", subjects: "英語・数学・地理・国語"
+      },
+      {
+        id: "court_clerk", type: "F", subMatch: ["A", "D"], interests: ["story"], category: "rare",
+        vocational: false, license: true,
+        name: "裁判所書記官", tags: ["文理不問", "国家公務員", "法律の実務プロ"],
+        short: "裁判が法律通りに正しく進むよう準備し、法廷のやり取りを公式記録として残すプロ。",
+        work: "裁判官のすぐ前で手続きを進行し、証言や判決内容を正確な調書にまとめます。裁判を裏側から支える法律の専門家です。",
+        reward: "弁護士や裁判官にならなくても、法廷の最前線で公正な社会を守る誇り高い仕事に就けます。",
+        hard: "裁判所事務官として採用されたあと、さらに内部の難関試験と研修を突破してなれる専門職です。",
+        routes: [{ name: "王道ルート", steps: ["普通科", "大学（法学部など学部不問）", "裁判所職員採用試験（事務官）", "内部試験・研修", "裁判所書記官"] }],
+        qualMain: "裁判所職員採用試験（国家公務員）・書記官任用試験", qualStudent: "漢検2級・文章検・社会（公民）の基礎", subjects: "社会（公民）・国語・英語"
+      }
+    ];
+
+    /* =========================================
+       4. アプリ状態管理
+    ========================================= */
+    let currentMode = "jhs"; // 'jhs' | 'hs'
+    let selectedInterests = [];
+    let currentIndex = 0;
+    let answers = new Array(QUESTIONS.length).fill(null);
+    let isTransitioning = false;
+    let lastResult = null;
+    let starredJobIds = [];
+    let currentModalJobId = null;
+    let catalogSpecialFilter = "all";
+    let catalogTypeFilter = "ALL";
+
+    /* =========================================
+       5. 画面切り替え ＆ スタート画面制御
+    ========================================= */
+    function showScreen(screenId) {
+      document.querySelectorAll(".screen").forEach(el => {
+        el.classList.toggle("active", el.id === screenId);
+      });
+      const notice = document.getElementById("print-notice-box");
+      if (notice) notice.classList.remove("show");
+      try {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (e) {
+        window.scrollTo(0, 0);
+      }
+    }
+
+    function selectStartMode(mode) {
+      currentMode = mode;
+      document.getElementById("start-mode-jhs").classList.toggle("active", mode === "jhs");
+      document.getElementById("start-mode-hs").classList.toggle("active", mode === "hs");
+    }
+
+    function goToInterestStep() {
+      renderInterestGrid();
+      showScreen("screen-interest");
+    }
+
+    function renderInterestGrid() {
+      const grid = document.getElementById("interest-grid");
+      grid.innerHTML = INTERESTS.map(item => {
+        const isSel = selectedInterests.includes(item.id);
+        return `
+          <button type="button" class="interest-card ${isSel ? "selected" : ""}" onclick="toggleInterest('${item.id}')">
+            <span class="interest-check">選択中 ✓</span>
+            <span class="interest-icon">${item.icon}</span>
+            <div class="interest-name">${item.name}</div>
+            <div class="interest-sub">${item.sub}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function toggleInterest(id) {
+      if (selectedInterests.includes(id)) {
+        selectedInterests = selectedInterests.filter(x => x !== id);
+      } else {
+        if (selectedInterests.length >= 2) {
+          selectedInterests.shift();
+        }
+        selectedInterests.push(id);
+      }
+      renderInterestGrid();
+    }
+
+    function startQuiz(skipInterest) {
+      if (skipInterest) selectedInterests = [];
+      currentIndex = 0;
+      answers = new Array(QUESTIONS.length).fill(null);
+      isTransitioning = false;
+      renderQuestion();
+      showScreen("screen-quiz");
+    }
+
+    /* =========================================
+       6. 質問画面（全30問）の描画 ＆ 回答処理
+    ========================================= */
+    function renderQuestion() {
+      const q = QUESTIONS[currentIndex];
+      const total = QUESTIONS.length;
+      document.getElementById("quiz-part-label").textContent = q.part;
+      document.getElementById("quiz-progress-text").textContent = `${currentIndex + 1} / ${total}`;
+      document.getElementById("quiz-progress-fill").style.width = `${((currentIndex + 1) / total) * 100}%`;
+      document.getElementById("quiz-question-text").textContent = `Q${currentIndex + 1}. ${q.text}`;
+
+      const letters = ["A", "B", "C", "D"];
+      const list = document.getElementById("quiz-options-list");
+      list.innerHTML = q.options.map((opt, idx) => {
+        const isChosen = answers[currentIndex] === idx;
+        return `
+          <button type="button" class="option-btn ${isChosen ? "chosen" : ""}" onclick="chooseOption(${idx})">
+            <span class="option-letter">${letters[idx]}</span>
+            <span>${opt.text}</span>
+          </button>
+        `;
+      }).join("");
+
+      const prevBtn = document.getElementById("btn-prev-q");
+      prevBtn.textContent = currentIndex === 0 ? "← 興味ジャンルに戻る" : "← 前の質問に戻る";
+    }
+
+    function chooseOption(optIdx) {
+      if (isTransitioning) return;
+      answers[currentIndex] = optIdx;
+      renderQuestion();
+      isTransitioning = true;
+
+      setTimeout(() => {
+        isTransitioning = false;
+        if (currentIndex < QUESTIONS.length - 1) {
+          currentIndex++;
+          renderQuestion();
+        } else {
+          computeAndShowResult();
+        }
+      }, 170);
+    }
+
+    function prevQuestion() {
+      if (isTransitioning) return;
+      if (currentIndex === 0) {
+        goToInterestStep();
+      } else {
+        currentIndex--;
+        renderQuestion();
+      }
+    }
+
+    /* =========================================
+       7. 診断結果の集計 ＆ 表示
+    ========================================= */
+    function computeAndShowResult() {
+      const typeScores = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0 };
+      const axisScores = { solo: 0, team: 0, logic: 0, feel: 0, plan: 0, action: 0, deep: 0, wide: 0 };
+
+      answers.forEach((optIdx, qIdx) => {
+        if (optIdx === null) return;
+        const opt = QUESTIONS[qIdx].options[optIdx];
+        typeScores[opt.type]++;
+        axisScores[opt.axis]++;
+      });
+
+      const sorted = Object.entries(typeScores).sort((a, b) => b[1] - a[1]);
+      const mainCode = sorted[0][0];
+      const subCode = sorted[1][0];
+      const pairKey = [mainCode, subCode].sort().join("-");
+      const combo = COMBOS[pairKey] || { title: TYPES[mainCode].name, catch: TYPES[mainCode].desc };
+
+      lastResult = { typeScores, axisScores, mainCode, subCode, combo };
+      renderResultScreen();
+      showScreen("screen-result");
+    }
+
+    function renderResultScreen() {
+      if (!lastResult) return;
+      const { typeScores, axisScores, mainCode, subCode, combo } = lastResult;
+      const mainType = TYPES[mainCode];
+      const subType = TYPES[subCode];
+
+      // テーマカラーをメインタイプに連動
+      document.documentElement.style.setProperty("--accent", mainType.color);
+      document.documentElement.style.setProperty("--accent-soft", mainType.soft);
+
+      // モードタブ同期
+      document.getElementById("tab-jhs").classList.toggle("active", currentMode === "jhs");
+      document.getElementById("tab-hs").classList.toggle("active", currentMode === "hs");
+
+      // 印刷用日付
+      const now = new Date();
+      document.getElementById("print-date-text").textContent =
+        `診断日：${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日（${currentMode === "jhs" ? "中学生モード" : "高校生モード"}）`;
+
+      // メイン情報
+      document.getElementById("res-main-badge").textContent = `メイン：${mainCode} ${mainType.name}`;
+      document.getElementById("res-sub-badge").textContent = `サブ：${subCode} ${subType.name}`;
+      document.getElementById("res-combo-title").textContent = combo.title;
+      document.getElementById("res-combo-catch").textContent = combo.catch;
+      document.getElementById("res-main-desc").textContent = mainType.desc;
+      document.getElementById("res-advice-title").textContent =
+        currentMode === "jhs" ? "中学生のうちに意識したい進路アドバイス" : "高校生からの進路・学部選びアドバイス";
+      document.getElementById("res-advice-body").textContent =
+        currentMode === "jhs" ? mainType.jhsAdvice : mainType.hsAdvice;
+
+      // レーダーチャート描画
+      renderRadarChart(typeScores, mainType.color);
+
+      // 内面4軸＆取り扱い説明書
+      renderInnerAxesAndManual(axisScores, mainCode);
+
+      // 個人的な好き × 仕事の武器
+      renderInterestMatchCard(mainCode);
+
+      // おすすめ職業＆図鑑
+      renderMainJobs(mainCode, subCode);
+      renderCatalogJobs();
+      updateStarredUI();
+    }
+
+    function switchResultMode(mode) {
+      currentMode = mode;
+      renderResultScreen();
+    }
+
+    /* SVG 6角形レーダーチャート */
+    function renderRadarChart(scores, accentColor) {
+      const codes = ["A", "B", "C", "D", "E", "F"];
+      const labels = ["A 探究", "B 技術", "C 表現", "D 支援", "E 挑戦", "F 実務"];
+      const maxVal = Math.max(8, ...Object.values(scores));
+      const cx = 130, cy = 125, r = 82;
+
+      const getPoint = (idx, ratio) => {
+        const angle = (Math.PI * 2 * idx) / 6 - Math.PI / 2;
+        return [cx + Math.cos(angle) * r * ratio, cy + Math.sin(angle) * r * ratio];
+      };
+
+      let gridHtml = "";
+      [0.33, 0.66, 1].forEach(level => {
+        const pts = codes.map((_, i) => getPoint(i, level).join(",")).join(" ");
+        gridHtml += `<polygon points="${pts}" fill="none" stroke="#e2e8f0" stroke-width="1" />`;
+      });
+
+      codes.forEach((_, i) => {
+        const [x, y] = getPoint(i, 1);
+        gridHtml += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#e2e8f0" stroke-width="1" />`;
+      });
+
+      const dataPts = codes.map((c, i) => {
+        const ratio = Math.max(0.15, scores[c] / maxVal);
+        return getPoint(i, ratio).join(",");
+      }).join(" ");
+
+      let labelHtml = "";
+      codes.forEach((c, i) => {
+        const [lx, ly] = getPoint(i, 1.24);
+        labelHtml += `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="800" fill="#334155">${labels[i]}</text>`;
+      });
+
+      document.getElementById("res-radar-wrap").innerHTML = `
+        <svg viewBox="0 0 260 250" aria-label="6タイプバランスレーダーチャート">
+          ${gridHtml}
+          <polygon points="${dataPts}" fill="${accentColor}" fill-opacity="0.22" stroke="${accentColor}" stroke-width="2.5" />
+          ${labelHtml}
+        </svg>
+      `;
+    }
+
+    /* 内面4軸 ＆ あなたの取り扱い説明書 */
+    function renderInnerAxesAndManual(axisScores, mainCode) {
+      const pairs = [
+        { leftKey: "solo", rightKey: "team", leftLabel: "1人集中", rightLabel: "共創・チーム" },
+        { leftKey: "logic", rightKey: "feel", leftLabel: "論理・データ", rightLabel: "直感・気持ち" },
+        { leftKey: "plan", rightKey: "action", leftLabel: "計画・安定", rightLabel: "即行動・挑戦" },
+        { leftKey: "deep", rightKey: "wide", leftLabel: "専門深掘り", rightLabel: "広く発信" }
+      ];
+
+      const pcts = {};
+      const axesHtml = pairs.map(p => {
+        const l = axisScores[p.leftKey];
+        const r = axisScores[p.rightKey];
+        const sum = l + r;
+        const lPct = sum === 0 ? 50 : Math.round((l / sum) * 100);
+        const rPct = 100 - lPct;
+        pcts[p.leftKey] = lPct;
+        return `
+          <div class="axis-item">
+            <div class="axis-labels">
+              <span>${p.leftLabel} ${lPct}%</span>
+              <span>${rPct}% ${p.rightLabel}</span>
+            </div>
+            <div class="axis-bar-track">
+              <div class="axis-bar-left" style="width:${lPct}%;"></div>
+              <div class="axis-bar-right" style="width:${rPct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("res-axes-grid").innerHTML = axesHtml;
+
+      const switchText = pcts.logic >= 55
+        ? "「なぜこれをやるのか」の理由やゴールに納得できたとき、一気に集中スイッチが入ります。"
+        : "「誰かの役に立つ」「ワクワクする」と心が動いた瞬間に、驚くほどのエネルギーを発揮します。";
+
+      const tiredText = pcts.solo >= 55
+        ? "ずっと大人数に囲まれたり、自分のペースを乱され続けると疲れやすい傾向。1人で頭を整理する時間が大切です。"
+        : "ずっと1人きりで黙々と作業するだけだとエネルギーが切れがち。誰かと話したり励まし合うと元気が出ます。";
+
+      const studyText = pcts.plan >= 55
+        ? "テスト日から逆算して「毎日これだけやる」と小さな計画をクリアしていく勉強法が最も伸びます。"
+        : "まずは1問だけ解いてみる・タイマーで25分だけ集中するなど、動き出しを軽くして勢いに乗る勉強法が合います。";
+
+      document.getElementById("res-manual-grid").innerHTML = `
+        <div class="manual-box">
+          <div class="manual-box-head">🔥 やる気が出るスイッチ</div>
+          <div class="manual-box-body">${switchText}</div>
+        </div>
+        <div class="manual-box">
+          <div class="manual-box-head">⚠️ 実は疲れやすい環境</div>
+          <div class="manual-box-body">${tiredText}</div>
+        </div>
+        <div class="manual-box">
+          <div class="manual-box-head">📘 向いている勉強・環境</div>
+          <div class="manual-box-body">${studyText}</div>
+        </div>
+      `;
+    }
+
+    /* 個人的な好き × 仕事の武器 */
+    function renderInterestMatchCard(mainCode) {
+      const card = document.getElementById("res-interest-card");
+      if (selectedInterests.length === 0) {
+        card.style.display = "none";
+        return;
+      }
+      card.style.display = "block";
+      const chosenObjs = INTERESTS.filter(i => selectedInterests.includes(i.id));
+      document.getElementById("res-interest-chips").innerHTML = chosenObjs
+        .map(i => `<span class="interest-chip">${i.icon} ${i.name}</span>`)
+        .join("");
+
+      const names = chosenObjs.map(i => `「${i.name}」`).join("や");
+      document.getElementById("res-interest-advice").textContent =
+        `${names}が好きなあなた × 仕事の武器「${TYPES[mainCode].name}」の組み合わせです。${INTEREST_TYPE_TEMPLATES[mainCode]}`;
+    }
+
+    /* メインタイプの職業（細分化スコアリングで上位を自動ピックアップ） */
+    function renderMainJobs(mainCode, subCode) {
+      const candidates = JOBS.filter(j => j.type === mainCode).map(j => {
+        let score = 0;
+        const reasons = [];
+        if (j.subMatch && j.subMatch.includes(subCode)) {
+          score += 2;
+          reasons.push(`サブ(${TYPES[subCode].shortName})と好相性`);
+        }
+        const hitInterest = (j.interests || []).find(id => selectedInterests.includes(id));
+        if (hitInterest) {
+          score += 3;
+          const intObj = INTERESTS.find(x => x.id === hitInterest);
+          if (intObj) reasons.push(`興味「${intObj.name}」に直結`);
+        }
+        return { ...j, matchScore: score, matchReason: reasons.join("・") };
+      });
+
+      candidates.sort((a, b) => b.matchScore - a.matchScore);
+      const topLimit = candidates.some(c => c.matchScore > 0) ? 3 : 2;
+
+      document.getElementById("res-main-jobs").innerHTML = candidates
+        .map((job, idx) => createJobCardHtml(job, idx < topLimit))
+        .join("");
+    }
+
+    function createJobCardHtml(job, isSuper) {
+      const isStarred = starredJobIds.includes(job.id);
+      const catBadge = job.category === "rare"
+        ? `<span class="badge badge-rare">知られざる仕事</span>`
+        : job.category === "craft"
+          ? `<span class="badge badge-craft">現場・職人</span>`
+          : `<span class="badge badge-classic">定番</span>`;
+
+      return `
+        <button type="button" class="job-card-btn ${isSuper ? "super-match" : ""} ${isStarred ? "starred" : ""}" onclick="openJobModal('${job.id}')">
+          <div class="job-card-top">
+            <div class="job-card-title">${job.name}</div>
+            ${isStarred ? `<span class="badge badge-star">★ 気になる</span>` : ""}
+          </div>
+          <div class="job-badges">
+            ${isSuper ? `<span class="badge badge-super">★ あなたに超おすすめ</span>` : ""}
+            ${catBadge}
+          </div>
+          <div class="job-card-desc">${job.short}</div>
+          ${job.matchReason ? `<div class="job-card-reason">▶ ${job.matchReason}</div>` : ""}
+        </button>
+      `;
+    }
+
+    /* 全57職業図鑑のフィルタ描画 */
+    function setCatalogFilter(kind, value, btnEl) {
+      if (kind === "special") catalogSpecialFilter = value;
+      if (kind === "type") catalogTypeFilter = value;
+      const bar = btnEl.parentElement;
+      bar.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+      renderCatalogJobs();
+    }
+
+    function renderCatalogJobs() {
+      const list = JOBS.filter(j => {
+        if (catalogTypeFilter !== "ALL" && j.type !== catalogTypeFilter) return false;
+        if (catalogSpecialFilter === "vocational" && !j.vocational) return false;
+        if (catalogSpecialFilter === "license" && !j.license) return false;
+        if (catalogSpecialFilter === "rare" && j.category !== "rare") return false;
+        return true;
+      });
+
+      const grid = document.getElementById("catalog-jobs-grid");
+      if (list.length === 0) {
+        grid.innerHTML = `<div style="font-size:0.86rem; color:var(--text-muted);">条件に合う職業がありませんでした。フィルタを切り替えてみてください。</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(j => createJobCardHtml(j, false)).join("");
+    }
+
+    /* =========================================
+       8. 職業詳細モーダル ＆ ★気になる機能
+    ========================================= */
+    function openJobModal(jobId) {
+      const job = JOBS.find(j => j.id === jobId);
+      if (!job) return;
+      currentModalJobId = jobId;
+
+      document.getElementById("modal-title").textContent = job.name;
+      const tagsHtml = [`タイプ${job.type}：${TYPES[job.type].shortName}`, ...job.tags]
+        .map(t => `<span class="modal-tag">${t}</span>`)
+        .join("");
+      document.getElementById("modal-tags").innerHTML = tagsHtml;
+
+      document.getElementById("modal-work").textContent = job.work;
+      document.getElementById("modal-reward").textContent = job.reward;
+      document.getElementById("modal-hard").textContent = job.hard;
+
+      document.getElementById("modal-routes").innerHTML = job.routes.map(r => `
+        <div class="route-row">
+          <div class="route-name">■ ${r.name}</div>
+          <div class="route-steps">
+            ${r.steps.map((s, i) => `<span class="route-step">${s}</span>${i < r.steps.length - 1 ? `<span class="route-arrow">→</span>` : ""}`).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("modal-qual-main").textContent = job.qualMain;
+      document.getElementById("modal-qual-student").textContent = job.qualStudent;
+      document.getElementById("modal-subjects").textContent = job.subjects;
+
+      updateModalStarButton();
+      document.getElementById("job-modal").classList.add("open");
+    }
+
+    function closeJobModal() {
+      document.getElementById("job-modal").classList.remove("open");
+      currentModalJobId = null;
+    }
+
+    function handleModalBackdrop(e) {
+      if (e.target.id === "job-modal") closeJobModal();
+    }
+
+    function toggleStarCurrentJob() {
+      if (!currentModalJobId) return;
+      if (starredJobIds.includes(currentModalJobId)) {
+        starredJobIds = starredJobIds.filter(id => id !== currentModalJobId);
+      } else {
+        starredJobIds.push(currentModalJobId);
+      }
+      updateModalStarButton();
+      if (lastResult) {
+        renderMainJobs(lastResult.mainCode, lastResult.subCode);
+        renderCatalogJobs();
+      }
+      updateStarredUI();
+    }
+
+    function updateModalStarButton() {
+      const btn = document.getElementById("modal-star-btn");
+      const isStarred = starredJobIds.includes(currentModalJobId);
+      btn.classList.toggle("active", isStarred);
+      btn.textContent = isStarred
+        ? "★ 「気になる！」に登録済み（タップで解除）"
+        : "★ この職業を「気になる！」に登録する";
+    }
+
+    function updateStarredUI() {
+      const panel = document.getElementById("starred-panel");
+      const listEl = document.getElementById("starred-list");
+      const printSummary = document.getElementById("print-jobs-summary");
+
+      const starredJobs = JOBS.filter(j => starredJobIds.includes(j.id));
+      if (starredJobs.length > 0) {
+        panel.style.display = "block";
+        listEl.innerHTML = starredJobs
+          .map(j => `<button type="button" class="btn-mini-nav" style="border-color:#f59e0b; color:#92400e;" onclick="openJobModal('${j.id}')">★ ${j.name}</button>`)
+          .join("");
+      } else {
+        panel.style.display = "none";
+      }
+
+      if (lastResult) {
+        const recJobs = JOBS.filter(j => j.type === lastResult.mainCode).slice(0, 4).map(j => j.name).join(" ／ ");
+        if (starredJobs.length > 0) {
+          const starLines = starredJobs
+            .map(j => `・★${j.name}（狙える検定：${j.qualStudent}）`)
+            .join("<br>");
+          printSummary.innerHTML = `<div><strong>タイプ代表職：</strong>${recJobs}</div><div style="margin-top:4px;"><strong>気になった職業：</strong><br>${starLines}</div>`;
+        } else {
+          printSummary.innerHTML = `<div><strong>タイプ代表職：</strong>${recJobs}</div>`;
+        }
+      }
+    }
+
+    /* =========================================
+       9. 印刷・保存・戻る・やり直し
+    ========================================= */
+    function printSheet() {
+      const notice = document.getElementById("print-notice-box");
+      let isInIframe = false;
+      try {
+        isInIframe = (window.self !== window.top);
+      } catch (e) {
+        isInIframe = true;
+      }
+
+      if (isInIframe && notice) {
+        notice.classList.add("show");
+      }
+
+      try {
+        window.focus();
+        window.print();
+      } catch (e) {
+        if (notice) notice.classList.add("show");
+      }
+    }
+
+    /* 現在の診断結果をA4印刷専用の独立HTMLファイルとして保存（UTF-8 BOM付きで文字化け防止） */
+    function downloadPrintableSheet() {
+      if (!lastResult) return;
+      const resultEl = document.getElementById("screen-result");
+      const styleEl = document.querySelector("style");
+      const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#2563eb";
+      const accentSoft = getComputedStyle(document.documentElement).getPropertyValue("--accent-soft").trim() || "#eff6ff";
+      const mainType = TYPES[lastResult.mainCode];
+      const today = new Date();
+      const dateStr = `${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, "0")}${String(today.getDate()).padStart(2, "0")}`;
+
+      const printableHtml = `<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>進路診断シート_${mainType.shortName}_${dateStr}</title>
+  <style>
+    ${styleEl ? styleEl.innerHTML : ""}
+    :root { --accent: ${accent}; --accent-soft: ${accentSoft}; }
+    .saved-toolbar {
+      display: flex; justify-content: center; gap: 10px; padding: 14px;
+      background: #0f172a; color: #fff; position: sticky; top: 0; z-index: 100;
+    }
+    .saved-toolbar button {
+      background: #2563eb; color: #fff; border: none; border-radius: 999px;
+      padding: 10px 22px; font-weight: 700; font-size: 0.95rem; cursor: pointer;
+    }
+    @media print { .saved-toolbar { display: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="saved-toolbar no-print">
+    <button type="button" onclick="window.print()">このA4進路相談シートを印刷する</button>
+  </div>
+  <div class="app-container">
+    <section id="screen-result" class="screen active">
+      ${resultEl.innerHTML}
+    </section>
+  </div>
+</body>
+</html>`;
+
+      // UTF-8 BOM (\uFEFF) を先頭に付与してWindows/Macどちらでも文字化けを防止
+      const blob = new Blob(["\uFEFF", printableHtml], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `進路診断シート_${mainType.shortName}_${dateStr}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+
+    function backToLastQuestion() {
+      isTransitioning = false;
+      closeJobModal();
+      currentIndex = QUESTIONS.length - 1;
+      renderQuestion();
+      showScreen("screen-quiz");
+    }
+
+    function resetQuiz() {
+      isTransitioning = false;
+      closeJobModal();
+      starredJobIds = [];
+      selectedInterests = [];
+      answers = new Array(QUESTIONS.length).fill(null);
+      selectStartMode(currentMode);
+      showScreen("screen-start");
+    }
+  </script>
+</body>
+</html>
