@@ -933,6 +933,87 @@
       display: block;
     }
 
+    /* A4シート確認・スクショ専用モード */
+    .sheet-preview-bar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: var(--shadow-md);
+    }
+
+    body.sheet-preview-mode {
+      background: #ffffff !important;
+    }
+
+    body.sheet-preview-mode .sheet-preview-bar {
+      display: flex;
+    }
+
+    body.sheet-preview-mode .no-print {
+      display: none !important;
+    }
+
+    body.sheet-preview-mode .print-only {
+      display: block !important;
+    }
+
+    body.sheet-preview-mode .print-header {
+      display: flex !important;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+
+    body.sheet-preview-mode .print-memo-box {
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+
+    body.sheet-preview-mode .print-memo-lines {
+      height: 44px;
+      border-bottom: 1px dashed #cbd5e1;
+      margin-top: 6px;
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 12px 22px;
+      border-radius: 999px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 1200;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
     /* =========================================
        職業詳細モーダル
     ========================================= */
@@ -1126,7 +1207,9 @@
       }
 
       .no-print,
-      .modal-backdrop {
+      .modal-backdrop,
+      .sheet-preview-bar,
+      .toast-msg {
         display: none !important;
       }
 
@@ -1326,6 +1409,17 @@
          4. 結果画面
     ========================================= -->
     <section id="screen-result" class="screen">
+      <!-- A4シート確認・スクショ専用モード時の上部バー -->
+      <div class="sheet-preview-bar" id="sheet-preview-bar">
+        <div style="font-size:0.86rem; font-weight:700;">
+          📄 A4面談シート表示中（ブラウザの印刷・PDF保存・スクショに対応）
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-mini-nav" style="background:#2563eb; color:#fff; border-color:#2563eb;" onclick="printSheet()">印刷する（Ctrl+P）</button>
+          <button type="button" class="btn-mini-nav" onclick="toggleSheetPreviewMode(false)">← 元の結果画面に戻る</button>
+        </div>
+      </div>
+
       <!-- A4印刷専用ヘッダー -->
       <div class="print-only print-header">
         <div>
@@ -1463,22 +1557,29 @@
 
       <!-- 画面表示用：アクションボタン -->
       <div class="action-bar no-print">
-        <button type="button" class="btn-print" onclick="printSheet()">A4で印刷する（進路相談シート）</button>
-        <button type="button" class="btn-save-sheet" onclick="downloadPrintableSheet()">印刷用シートを保存（.html）</button>
+        <button type="button" class="btn-print" onclick="printSheet()">A4で印刷する</button>
+        <button type="button" class="btn-save-sheet" onclick="toggleSheetPreviewMode(true)">A4シート画面で見る（印刷・スクショ用）</button>
+        <button type="button" class="btn-save-sheet" style="background:#0d9488;" onclick="copyResultText()">結果をテキストでコピー（Word・LINE用）</button>
+        <button type="button" class="btn-retry" onclick="downloadPrintableSheet()">印刷用HTMLを保存</button>
         <button type="button" class="btn-retry" onclick="backToLastQuestion()">← Q30の回答を直す</button>
         <button type="button" class="btn-retry" onclick="resetQuiz()">最初からやり直す</button>
       </div>
 
       <!-- プレビュー環境などで印刷ダイアログが開かない場合の案内 -->
       <div class="print-notice-box no-print" id="print-notice-box">
-        <div style="font-weight:800; margin-bottom:4px;">印刷画面が開かない場合のご案内</div>
+        <div style="font-weight:800; margin-bottom:4px;">印刷・保存がブロックされる場合のかんたん対処法</div>
         <div>
-          プレビュー画面内では、ブラウザの制限により印刷ボタンが反応しないことがあります。<br>
-          その場合は<strong>「印刷用シートを保存（.html）」</strong>を押して保存したファイルをブラウザで開いて印刷するか、キーボードの <strong>Ctrl + P</strong>（Macは <strong>⌘ + P</strong>）をお試しください。
+          プレビュー画面内ではブラウザの制限により、直接の印刷やファイル保存がブロックされることがあります。<br>
+          ① <strong>「A4シート画面で見る」</strong>を押してそのままスクリーンショットを撮るか、キーボードの <strong>Ctrl + P</strong>（Macは <strong>⌘ + P</strong>）をお試しください。<br>
+          ② <strong>「結果をテキストでコピー」</strong>を押すと、Word・Googleドキュメント・LINE等にそのまま貼り付けて印刷・保存できます。<br>
+          ③ <strong>GitHub Pagesの公開URL</strong>から開くと、印刷ボタンもHTML保存ボタンもそのまま正常に動作します。
         </div>
       </div>
     </section>
   </div>
+
+  <!-- トースト通知 -->
+  <div class="toast-msg" id="toast-msg" role="status" aria-live="polite"></div>
 
   <!-- =========================================
        職業詳細モーダル
@@ -3173,8 +3274,93 @@
     }
 
     /* =========================================
-       9. 印刷・保存・戻る・やり直し
+       9. 印刷・保存・コピー・戻る・やり直し
     ========================================= */
+    let toastTimer = null;
+    function showToast(message) {
+      const el = document.getElementById("toast-msg");
+      if (!el) return;
+      el.textContent = message;
+      el.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove("show");
+      }, 3200);
+    }
+
+    function toggleSheetPreviewMode(enable) {
+      document.body.classList.toggle("sheet-preview-mode", enable);
+      try {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (e) {
+        window.scrollTo(0, 0);
+      }
+      if (enable) {
+        showToast("A4シート表示に切り替えました。印刷やスクショにご利用ください。");
+      }
+    }
+
+    function copyResultText() {
+      if (!lastResult) return;
+      const { mainCode, subCode, combo, typeScores } = lastResult;
+      const mainType = TYPES[mainCode];
+      const subType = TYPES[subCode];
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
+
+      const intNames = INTERESTS.filter(i => selectedInterests.includes(i.id)).map(i => i.name).join("・") || "なし";
+      const starredJobs = JOBS.filter(j => starredJobIds.includes(j.id));
+      const starText = starredJobs.length > 0
+        ? starredJobs.map(j => `・★${j.name}（狙える検定：${j.qualStudent}）`).join("\n")
+        : "・（まだ登録なし）";
+
+      const manualBoxes = Array.from(document.querySelectorAll("#res-manual-grid .manual-box")).map(box => {
+        const h = box.querySelector(".manual-box-head")?.textContent || "";
+        const b = box.querySelector(".manual-box-body")?.textContent || "";
+        return `${h}\n  ${b}`;
+      }).join("\n");
+
+      const text = [
+        `【将来・進路タイプ診断シート】`,
+        `診断日：${dateStr}（${currentMode === "jhs" ? "中学生モード" : "高校生モード"}）`,
+        `----------------------------------------`,
+        `■ あなたの称号：${combo.title}`,
+        `  ${combo.catch}`,
+        `■ メイン：${mainCode} ${mainType.name} ／ サブ：${subCode} ${subType.name}`,
+        `■ 6タイプ得点：A:${typeScores.A} / B:${typeScores.B} / C:${typeScores.C} / D:${typeScores.D} / E:${typeScores.E} / F:${typeScores.F}`,
+        ``,
+        `■ 進路アドバイス`,
+        `${currentMode === "jhs" ? mainType.jhsAdvice : mainType.hsAdvice}`,
+        ``,
+        `■ あなたの取り扱い説明書`,
+        manualBoxes,
+        ``,
+        `■ 個人的な興味ジャンル：${intNames}`,
+        `■ ★気になった職業・狙える検定`,
+        starText,
+        `----------------------------------------`
+      ].join("\n");
+
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok) {
+          showToast("診断結果をコピーしました！Wordやメモ帳・LINEに貼り付けできます。");
+        } else {
+          showToast("コピーに失敗しました。「A4シート画面で見る」をご利用ください。");
+        }
+      } catch (e) {
+        showToast("コピーに失敗しました。「A4シート画面で見る」をご利用ください。");
+      }
+    }
+
     function printSheet() {
       const notice = document.getElementById("print-notice-box");
       let isInIframe = false;
@@ -3199,15 +3385,16 @@
     /* 現在の診断結果をA4印刷専用の独立HTMLファイルとして保存（UTF-8 BOM付きで文字化け防止） */
     function downloadPrintableSheet() {
       if (!lastResult) return;
-      const resultEl = document.getElementById("screen-result");
-      const styleEl = document.querySelector("style");
-      const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#2563eb";
-      const accentSoft = getComputedStyle(document.documentElement).getPropertyValue("--accent-soft").trim() || "#eff6ff";
-      const mainType = TYPES[lastResult.mainCode];
-      const today = new Date();
-      const dateStr = `${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, "0")}${String(today.getDate()).padStart(2, "0")}`;
+      try {
+        const resultEl = document.getElementById("screen-result");
+        const styleEl = document.querySelector("style");
+        const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#2563eb";
+        const accentSoft = getComputedStyle(document.documentElement).getPropertyValue("--accent-soft").trim() || "#eff6ff";
+        const mainType = TYPES[lastResult.mainCode];
+        const today = new Date();
+        const dateStr = `${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, "0")}${String(today.getDate()).padStart(2, "0")}`;
 
-      const printableHtml = `<!DOCTYPE html>
+        const printableHtml = `<!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
@@ -3239,19 +3426,26 @@
 </body>
 </html>`;
 
-      // UTF-8 BOM (\uFEFF) を先頭に付与してWindows/Macどちらでも文字化けを防止
-      const blob = new Blob(["\uFEFF", printableHtml], { type: "text/html;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `進路診断シート_${mainType.shortName}_${dateStr}.html`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
+        // UTF-8 BOM (\uFEFF) を先頭に付与してWindows/Macどちらでも文字化けを防止
+        const blob = new Blob(["\uFEFF", printableHtml], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `career_sheet_${lastResult.mainCode}_${dateStr}.html`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        showToast("保存を開始しました。反応しない場合は「テキストでコピー」をご利用ください。");
+      } catch (e) {
+        const notice = document.getElementById("print-notice-box");
+        if (notice) notice.classList.add("show");
+        showToast("この環境では保存が制限されています。コピー機能をご利用ください。");
+      }
     }
 
     function backToLastQuestion() {
+      toggleSheetPreviewMode(false);
       isTransitioning = false;
       closeJobModal();
       currentIndex = QUESTIONS.length - 1;
@@ -3260,6 +3454,7 @@
     }
 
     function resetQuiz() {
+      toggleSheetPreviewMode(false);
       isTransitioning = false;
       closeJobModal();
       starredJobIds = [];
